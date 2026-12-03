@@ -1,0 +1,116 @@
+# followup.md — state of the project (for LLM agents)
+
+> **Rules for agents working on this repo**
+> 1. Read this file first. **Update it** (status, decisions, changelog) whenever you change code or assumptions.
+> 2. **Do not run experiments, benchmarks or long simulations yourself.** The user runs them. Running the unit tests (`pytest -q`) is fine.
+> 3. Do not invent literature results. Anything marked *(unverified)* below must be checked before it goes into the paper.
+> 4. Keep the code modular; every new metric goes in `spad/metrics.py` (or a new module) with a test in `tests/`.
+
+## 1. Project
+
+Research project for the course *Complex and Social Networks* (CSN, Master in Innovation and Research in Informatics, UPC). Proposal accepted. Author: Sergi Guimerà Roig. Final deliverable: a research paper in Springer LNCS format plus the code.
+
+Title: *Phase Transitions and Isolated Vertices in Dynamic Social Networks: A Shifted Preferential Attachment Model with Edge Deletion.*
+
+Idea: ER graphs have sharp threshold functions (isolated vertices disappear and a perfect matching appears around `p = log n / n`). Preferential attachment (PA) with fixed `m` has no isolated vertices. We study the **SPAD** model (shifted PA with edge deletion) and look for the analogue of these thresholds.
+
+Hypotheses in the accepted proposal (current wording):
+- **H1 (isolated vertices):** for fixed `m`, `q>0`, constant `c`, a positive fraction of vertices is isolated, so a threshold can only appear if a parameter scales with `n` (`q=q(n)` and/or `c=c(n)`, e.g. `c(n)=log n`). Expect an ER-like transition in the expected number of isolated vertices. Without deletion, larger `c` steepens the tail (exponent `3+c/m`).
+- **H2 (deletion dynamics):** hub-targeted deletion (`a>0`) truncates the tail more than uniform deletion (which already removes edges at a vertex at a rate proportional to its degree); anti-preferential deletion (`a<0`) creates more isolated vertices.
+- **H3 (perfect matching):** in ER the matching threshold coincides with the disappearance of isolated vertices. In PA-type graphs this fails for small `m` (many low-degree vertices hang on few hubs). Conjecture: the matching threshold coincides with the isolated-vertex threshold only when `c(n)` is large enough for the kernel to be close to uniform, and occurs strictly later for small `c`.
+
+Planned work: (1) mean-field rate equations for `P(k)`; (2) simulations to locate thresholds (isolated vertices, giant component, perfect matching) with finite-size scaling; (3) ablations (shift only, deletion only, both; baselines ER, uniform attachment, BA); (4) comparison of degree distributions with a SNAP network (degree level only; ego-Facebook has mean degree ≈ 44, clustering ≈ 0.61 and no isolated vertices, so it cannot test isolated vertices or churn).
+
+## 2. Formal definition of SPAD (as implemented)
+
+Parameters: `n` (final size), `m ≥ 1` (fixed), `c = c(n) ≥ 0` (shift; depends on the final size but is constant during a run), `q ∈ [0,1]`, `r ≥ 1` integer, `lam = r·q < m`, `a ∈ ℝ`.
+
+Start: clique on `m+1` vertices (labels `0..m`). For each step `t = m+2, …, n`:
+1. **Growth.** Vertex `t` joins `m` **distinct** existing vertices by *successive sampling without replacement*; each draw has probability ∝ `d_u + c` (current degrees, before the newcomer's edges are added).
+2. **Deletion.** Draw `D ~ Bin(r, q)`; remove `D` edges one after another, each chosen with probability ∝ `(d_u + d_v)^a` using the *current* degrees (updated after each removal). If fewer than `D` edges exist, all are removed.
+
+Isolated vertices stay in the graph (inactive users); with `c>0` they can receive edges again, with `c=0` they never do. Special cases: `r=1` → at most one deletion per step; `r=m` → up to as many deletions as insertions; `r→∞, rq→lam` → Poisson(`lam`) deletions; `a=0` uniform edge deletion; `a>0` hub-targeted; `a<0` anti-preferential; `q=0` shifted PA without deletion. Net growth: `m − lam` edges per step.
+
+## 3. Code map
+
+```
+spad/
+  shifts.py       ConstantShift, LogShift, PowerShift (picklable c(n) objects), resolve_shift
+  params.py       SPADParams (validated dataclass; from_lambda(n, m, lam, ...))
+  graph.py        DynamicGraph: adjacency sets + edge list with O(1) random edge / removal,
+                  degree histogram, max degree, isolated count, check_consistency()
+  kernels.py      ShiftedPreferentialAttachment, UniformDeletion, DegreeSumDeletion (+ make_deletion_kernel)
+  model.py        SPADModel (initialise/step/run with optional callback), SPADResult, RunStats
+  matching.py     maximum_matching (leaf rule + networkx blossom per component), has_perfect_matching
+  metrics.py      compute_metrics -> GraphMetrics; degree_distribution; component_sizes
+  experiments.py  run_once, run_replicates, sweep (optional multiprocessing), write_csv
+tests/test_spad.py   25 tests (all passing when last run)
+examples/quickstart.py   usage examples (NOT executed by the assistant)
+```
+
+Metrics available in `GraphMetrics`: `n_vertices, n_edges, mean_degree, max_degree, min_degree, second_moment (<k^2>), molloy_reed_ratio (<k^2>/<k>), n_isolated, frac_isolated, n_leaves, n_components, largest_component, second_largest_component, smallest_component, smallest_nontrivial_component, giant_fraction, matching_size, matching_deficiency, has_perfect_matching, matching_kernel_vertices`. Degree distribution: `degree_distribution(graph)`.
+
+Conventions: isolated vertices are components of size 1, so `smallest_component = 1` whenever one exists (`smallest_nontrivial_component` ignores them). `matching_deficiency = n − 2·|M|`; a perfect matching needs `n` even and deficiency 0.
+
+## 4. Implementation notes and design decisions
+
+- **Exact samplers.** Attachment: one draw = mixture (prob `cV/(cV+2E)` uniform vertex, else an endpoint of a uniform edge, which is ∝ `d_u`); duplicates are rejected, which gives exact successive sampling. Deletion with `a≠0`: rejection from a uniform edge with acceptance `(s/s_ref)^a`, `s = d_u+d_v`, `s_ref = 2·max_degree` for `a>0` and `2` for `a<0`. Both fall back to exact numpy computations (O(V) / O(E)) if rejection takes too long; the counters `run_attachment_fallbacks` and `run_deletion_fallbacks` report how often. Check them in every sweep.
+- **`c = 0` edge cases.** If fewer than `m` vertices have positive weight (possible after heavy deletion), the exact fallback takes all of them and fills the rest uniformly among the others. This is a modelling choice, not part of the proposal.
+- **Randomness.** One `SeedSequence(seed)` is split into a `random.Random` stream (scalar draws) and a numpy `Generator` (binomial counts, fallbacks). Same seed ⇒ same graph.
+- **Matching.** Exact speed-ups before networkx: drop isolated vertices; repeatedly match a degree-1 vertex with its neighbour (exact rule); run `nx.max_weight_matching(maxcardinality=True)` on each connected component of the remaining kernel. Verified equal to plain networkx on random graphs and small SPAD graphs in the tests.
+- **Performance: not benchmarked in this repo.** Earlier, a plain networkx matching on BA graphs with `m=2` took ≈ 0.24 s (n=1000), 0.83 s (n=2000), 3.6 s (n=4000), i.e. roughly quadratic; the leaf reduction should help but its gain is unmeasured. The user will run the real experiments; record timings here when available. Hub-targeted deletion (`a>0`) uses rejection with a loose bound and may be slow for large `n` and large `a`.
+
+## 5. Status
+
+Done:
+- [x] SPAD simulator (all parameters above), reproducible seeds, kernels as swappable strategy classes.
+- [x] Metrics: degrees, isolated vertices, components (largest, second largest, smallest, smallest non-trivial), Molloy–Reed ratio, maximum matching / perfect matching.
+- [x] Replicates/sweeps with CSV output.
+- [x] 25 unit tests (graph consistency, exactness of both kernels against analytic probabilities, edge counts, isolated vertices under deletion, matching vs networkx).
+
+Not done / next steps:
+- [ ] User runs the first simulations (not done by the assistant); record timings and results here.
+- [ ] Mean-field rate equations and limiting degree distribution (see §6); compare with simulated degree histograms.
+- [ ] Isolated-vertex threshold: choose the scaling of `q(n)` and/or `c(n)`; plot expected number of isolated vertices vs the parameter for several `n` (finite-size scaling).
+- [ ] Giant-component threshold; compare with the configuration-model null model (Molloy–Reed on the simulated degree sequence).
+- [ ] Perfect-matching threshold vs the isolated-vertex threshold (H3).
+- [ ] Ablations and baselines (ER, uniform attachment, BA) — BA/uniform attachment are SPAD with `c=0` / large `c`, `q=0`; ER needs a separate generator.
+- [ ] SNAP comparison (choose dataset; KS distance on degree distributions; report clustering mismatch honestly).
+- [ ] Time-series callbacks (use `SPADModel.run(callback=..., every=...)`) if dynamics are needed.
+- [ ] Open question for the supervisor: confirm the model details of §2 (clique start, distinct targets by successive sampling, deletion after growth in the same step).
+
+## 6. Theory notes *(derived by the assistant; unverified, check before use)*
+
+- Mean-field rate equation for `a=0`, with `p_k` the limiting fraction of vertices of degree `k`, `A = 2(m−lam) + c`:
+  `p_k = (m/A)[(k−1+c)p_{k−1} − (k+c)p_k] + (lam/(m−lam))[(k+1)p_{k+1} − k p_k] + 1{k=m}`.
+  Without deletion this gives a tail exponent `3 + c/m`. At `k=0`: `p_0 (1 + m c/A) = lam p_1/(m−lam)`.
+- Large-`k` analysis of that equation suggests a power-law regime iff `m(m−lam) > lam(2(m−lam)+c)` (equality = critical, otherwise exponential decay). This implies that a large shift with any `lam>0` destroys the power law. Needs verification against simulations and against the literature.
+- First-moment heuristic for isolated vertices in a *different* model (Dereich–Mörters-type with constant attachment `β`, vertex `v` connects to each older vertex with probability `β/(v−1)`): `E[#isolated] ≈ n e^{−β}/(β+1)`, vanishing around `β ≈ log n − log log n`. Not derived for SPAD.
+- `a=0` removes edges at a vertex at a rate proportional to its degree, so it is already "preferential" at vertex level; `a>0` is hub-targeted beyond that.
+
+## 7. Literature map (what is known; verified against sources by the assistant unless noted)
+
+- Shifted PA: degree exponent `3 + δ/m` (van der Hofstad, vol. 1). Giant component for affine attachment `f(k)=γk+β`, `0<β≤1`: exists iff `γ ≥ 1/2` or `β > (1/2−γ)²/(1−γ)` (Dereich–Mörters 2013). In that model out-degree is random (can be 0), which produces isolated vertices; CLT for their number: Betken (arXiv:1910.02668).
+- Uniform removal of old links in growing PA: Dorogovtsev & Mendes, EPL 52, 33 (2000) and PRE 63, 056125 (2001) (mean-field). Cooper–Frieze–Vera (2004): random vertex deletion plus edge deletion; power law for small edge-deletion rate. Wu et al. (J. Appl. Probab. 46, 2009) and Deijfen–Lindholm (Physica A 388, 2009): edge deletion with a critical rate above which the tail becomes exponential (critical value depends on the model). Constantino & Saa (arXiv:2602.18892, 2026): uniform vs node-based edge deletion, mean-field solution with stretched-exponential law at the critical point — closest to SPAD. Budnick–Biham–Katzav (2025): *node* deletion (random and preferential).
+- Matchings in PA: perfect matching a.a.s. for `m ≥ 1260`, none a.a.s. for `m = 2` although no vertex is isolated; threshold open (Frieze, Pérez-Giménez, Prałat, Reiniger, arXiv:1610.07988). So H3 cannot assume "min degree ≥ 1 ⇒ perfect matching".
+- Molloy–Reed is a theorem for random graphs with a given degree sequence under regularity conditions (asymptotic, `n→∞`; Janson–Luczak weaken the conditions). For SPAD it is only a heuristic; use it via a configuration-model null model.
+- Books recommended by the supervisor: Newman, *Networks* (2nd ed., 2018: Ch. 11 random graphs, 12 configuration model, 13 network formation, 15 percolation); Dorogovtsev & Mendes, *Evolution of Networks* (2003) and *The Nature of Complex Networks* (2022) (equilibrium vs non-equilibrium networks; ER and configuration model are "equilibrium"). Chapter pointers come from tables of contents only; contents not checked.
+
+## 8. How to run
+
+```bash
+pip install -r requirements.txt        # numpy, networkx, pytest
+pytest -q                              # unit tests (fast)
+python -m examples.quickstart          # examples (user runs; writes spad_sweep.csv)
+```
+
+```python
+from spad import SPADParams, SPADModel, compute_metrics
+p = SPADParams.from_lambda(n=10_000, m=2, lam=0.5, c=1.0, a=0.0, seed=1)
+g = SPADModel(p).run().graph
+print(compute_metrics(g).to_dict())
+```
+
+## 9. Changelog
+
+- v0.1.0: first implementation (model, kernels, metrics, matching, experiments helpers, 25 tests, quickstart, this file).

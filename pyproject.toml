@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spad"
+version = "0.1.0"
+description = "Shifted Preferential Attachment with Deletion (SPAD) model and graph metrics"
+requires-python = ">=3.9"
+dependencies = ["numpy>=1.24", "networkx>=3.0"]
+
+[tool.setuptools]
+packages = ["spad"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
