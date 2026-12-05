@@ -1,0 +1,44 @@
+{
+  "seed": 2026,
+  "args": {
+    "out": "results/smoke",
+    "preset": "smoke",
+    "n": [
+      500,
+      1000
+    ],
+    "m": [
+      2
+    ],
+    "c": [
+      "0",
+      "1",
+      "log"
+    ],
+    "lam_fracs": [
+      0.0,
+      0.5
+    ],
+    "a": [
+      0.0,
+      1.0
+    ],
+    "reps": 2,
+    "r": 0,
+    "seed": 2026,
+    "workers": 19,
+    "max_hours": 0.0,
+    "no_matching": false,
+    "matching_max_n": 100000,
+    "matching_timeout": 900.0,
+    "no_leaf_reduction": false,
+    "no_hist": false,
+    "dry_run": false,
+    "summarize_only": false
+  },
+  "python": "3.14.0",
+  "numpy": "2.3.5",
+  "networkx": "3.6.1",
+  "cpus": 20,
+  "started": "2026-12-05 00:13:44"
+}

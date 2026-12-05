@@ -46,6 +46,12 @@ spad/
   experiments.py  run_once, run_replicates, sweep (optional multiprocessing), write_csv
 tests/test_spad.py   25 tests (all passing when last run)
 examples/quickstart.py   usage examples (NOT executed by the assistant)
+scripts/run_overnight.py   big resumable experiment runner (NOT executed by the assistant; only a --dry-run)
+plotting/
+  data.py         load runs.jsonl / runs.csv, derived quantities, aggregation (mean +- s.e.m. over replicates)
+  figures.py      all figure functions, grouped: isolated, giant, matching, degree, diagnostics
+  plot_results.py CLI: python plotting/plot_results.py --results results/<run> -> figures/<run>/
+figures/          OUTPUT folder for the plots (one subfolder per experiment; regenerate freely)
 ```
 
 Metrics available in `GraphMetrics`: `n_vertices, n_edges, mean_degree, max_degree, min_degree, second_moment (<k^2>), molloy_reed_ratio (<k^2>/<k>), n_isolated, frac_isolated, n_leaves, n_components, largest_component, second_largest_component, smallest_component, smallest_nontrivial_component, giant_fraction, matching_size, matching_deficiency, has_perfect_matching, matching_kernel_vertices`. Degree distribution: `degree_distribution(graph)`.
@@ -69,7 +75,9 @@ Done:
 - [x] 25 unit tests (graph consistency, exactness of both kernels against analytic probabilities, edge counts, isolated vertices under deletion, matching vs networkx).
 
 Not done / next steps:
-- [ ] User runs the first simulations (not done by the assistant); record timings and results here.
+- [x] Overnight runner `scripts/run_overnight.py` written (see §8). Only `--dry-run` was checked (it counts tasks: preset `night` = 720 configurations x 10 reps = 7200 runs).
+- [x] Plotting code `plotting/` (13 figure types). Tested only on random placeholder rows with the same schema (deleted afterwards); **never run on real results** — the first real run may reveal layout problems (e.g. ranges, legends); fix them here.
+- [x] User runs `--preset smoke` first, then the long run; record timings, failures and results here.
 - [ ] Mean-field rate equations and limiting degree distribution (see §6); compare with simulated degree histograms.
 - [ ] Isolated-vertex threshold: choose the scaling of `q(n)` and/or `c(n)`; plot expected number of isolated vertices vs the parameter for several `n` (finite-size scaling).
 - [ ] Giant-component threshold; compare with the configuration-model null model (Molloy–Reed on the simulated degree sequence).
@@ -77,7 +85,7 @@ Not done / next steps:
 - [ ] Ablations and baselines (ER, uniform attachment, BA) — BA/uniform attachment are SPAD with `c=0` / large `c`, `q=0`; ER needs a separate generator.
 - [ ] SNAP comparison (choose dataset; KS distance on degree distributions; report clustering mismatch honestly).
 - [ ] Time-series callbacks (use `SPADModel.run(callback=..., every=...)`) if dynamics are needed.
-- [ ] Open question for the supervisor: confirm the model details of §2 (clique start, distinct targets by successive sampling, deletion after growth in the same step).
+- [x] Open question for the supervisor: confirm the model details of §2 (clique start, distinct targets by successive sampling, deletion after growth in the same step).
 
 ## 6. Theory notes *(derived by the assistant; unverified, check before use)*
 
@@ -104,6 +112,26 @@ pytest -q                              # unit tests (fast)
 python -m examples.quickstart          # examples (user runs; writes spad_sweep.csv)
 ```
 
+Large experiment (user runs it; the assistant must not):
+
+```bash
+python scripts/run_overnight.py --preset smoke --out results/smoke              # quick check
+python scripts/run_overnight.py --preset night --out results/night --dry-run    # count tasks only
+nohup python scripts/run_overnight.py --preset night --out results/night \
+      --workers 8 --max-hours 9 > night.out 2>&1 &
+python scripts/run_overnight.py --out results/night --summarize-only            # rebuild CSVs
+```
+
+Behaviour of `scripts/run_overnight.py`:
+- Grid: `n` x `m` x shift spec `c` (`0`, `1`, `log`, `log2`, `pow0.5`, ...) x `lam_frac` (lambda = frac*m, must be < 1) x `a` x replicates; every grid value can be overridden on the command line (`--n 1000,3000 --c 0,log --lam-fracs 0,0.5 --a 0,1 --reps 5`). `--r 0` (default) picks the smallest valid `r` for each lambda.
+- Output directory: `runs.jsonl` (one line per finished run, includes the degree histogram unless `--no-hist`), `runs.csv`, `summary.csv` (mean/std over replicates per configuration, fraction of runs with a perfect matching, number of matching timeouts), `progress.log`, `errors.log`, `meta.json`.
+- Resume: re-run the same command with the same `--seed`; finished task ids are skipped; failed tasks are retried. Seeds are derived from `--seed` and the task id.
+- Limits: `--max-hours` (stop submitting), `--matching-max-n` (default 100000, skip matching above it), `--matching-timeout` (default 900 s per matching, Linux/macOS only; recorded as `matching_status = "timeout"`). Rows have `matching_status` in {ok, timeout, skipped}; matching columns are `None` unless `ok`.
+- Tasks are ordered replicate-by-replicate (small `n` first inside each replicate), so a stopped run still has balanced replicates.
+- Per-run timings `t_sim`, `t_metrics`, `t_matching` are recorded: use them to calibrate the next run and fill in the performance note in §4.
+- Plots: `python plotting/plot_results.py --results results/night` writes PNGs + `index.md` to `figures/night/` (`--formats png,pdf`, `--dpi`, `--only isolated,giant,matching,degree,diagnostics`, `--degree-n N`). Needs `runs.jsonl` for the degree plots (`runs.csv` works for the rest). Figures (one file per (m, a) where noted): `isolated_vs_lambda`, `isolated_count_vs_n` (H1); `giant_vs_lambda`, `second_component_vs_lambda`, `nontrivial_components_vs_lambda`, `molloy_reed_vs_giant` (heuristic check: <k^2>/<k> vs giant fraction); `perfect_matching_vs_lambda`, `deficiency_vs_lambda`, `excess_deficiency_vs_lambda` (unmatched non-isolated vertices / n, tests H3), `deficiency_vs_isolated` (deficiency >= #isolated; distance from the diagonal = obstruction beyond isolated vertices); `degree_ccdf` (H2, averaged histograms, rows = a, curves = lambda/m), `max_degree_vs_n`; `diagnostics` (run times, matching status, fallbacks). Error bars are standard errors of the mean over replicates. Perfect-matching probabilities use runs with matching status `ok` only.
+- The grids in the presets are generic exploration grids, not yet tuned to the thresholds; threshold-specific scalings of `q(n)` / `c(n)` still have to be chosen (see §5).
+
 ```python
 from spad import SPADParams, SPADModel, compute_metrics
 p = SPADParams.from_lambda(n=10_000, m=2, lam=0.5, c=1.0, a=0.0, seed=1)
@@ -113,4 +141,6 @@ print(compute_metrics(g).to_dict())
 
 ## 9. Changelog
 
+- v0.3.0: added `plotting/` (data loading, 13 figure types, CLI) and the `figures/` output folder; `matplotlib` added to requirements.
+- v0.2.0: added `scripts/run_overnight.py` (resumable experiment runner with time budget, matching limits/timeouts, JSONL output, CSV summaries).
 - v0.1.0: first implementation (model, kernels, metrics, matching, experiments helpers, 25 tests, quickstart, this file).
