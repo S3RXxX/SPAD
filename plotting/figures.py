@@ -20,6 +20,7 @@ import matplotlib
 
 matplotlib.use("Agg")  # headless: no display needed
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.ticker import NullFormatter  # noqa: E402
 import numpy as np  # noqa: E402
 
@@ -193,7 +194,90 @@ def fig_molloy_reed_vs_giant(rows, ctx):
     ax.grid(alpha=0.25)
     ax.legend(fontsize=6, ncol=2)
     fig.tight_layout()
-    return _save(fig, ctx, "molloy_reed_vs_giant")
+    written = _save(fig, ctx, "molloy_reed_vs_giant")
+    written += _fig_molloy_reed_by_m(rows, ctx)
+    written += _fig_molloy_reed_by_deletion(rows, ctx)
+    return written
+
+
+def _molloy_points(rows):
+    pts = [(num(r.get("molloy_reed_ratio")), num(r.get("giant_fraction")), int(r["m"]),
+            float(r["a"]), float(r["lam_frac"])) for r in rows]
+    return [p for p in pts if not (math.isnan(p[0]) or math.isnan(p[1]))]
+
+
+def _fig_molloy_reed_by_m(rows, ctx):
+    """Color by m and facet on deletion exponent; marker shape encodes deletion intensity."""
+    pts = _molloy_points(rows)
+    if not pts:
+        return []
+    m_vals = sorted({p[2] for p in pts})
+    a_vals = sorted({p[3] for p in pts})
+    lf_vals = sorted({p[4] for p in pts})
+    colors = dict(zip(m_vals, plt.cm.tab10(np.linspace(0, 0.8, len(m_vals)))))
+    marker_seq = ["o", "s", "^", "D", "v", "P", "X"]
+    markers = dict(zip(lf_vals, marker_seq))
+    fig, axes = plt.subplots(1, len(a_vals), figsize=(4.5 * len(a_vals), 4.3), squeeze=False,
+                             sharex=True, sharey=True)
+    for ax, a in zip(axes[0], a_vals):
+        for m in m_vals:
+            for lf in lf_vals:
+                sel = [p for p in pts if p[2] == m and p[3] == a and p[4] == lf]
+                if sel:
+                    ax.scatter([p[0] for p in sel], [p[1] for p in sel], s=17, alpha=0.38,
+                               color=colors[m], marker=markers[lf])
+        ax.axvline(2.0, ls="--", color="gray", lw=0.8)
+        ax.set_title(f"a = {a:g}")
+        ax.set_xscale("log")
+        ax.grid(alpha=0.25)
+        ax.set_xlabel("<k²> / <k> (Molloy–Reed ratio)")
+    axes[0][0].set_ylabel("largest component / n")
+    m_handles = [Line2D([], [], marker="o", ls="", color=colors[m], label=f"m = {m}") for m in m_vals]
+    lf_handles = [Line2D([], [], marker=markers[lf], ls="", color="0.35", label=f"λ/m = {lf:g}")
+                  for lf in lf_vals]
+    fig.legend(handles=m_handles + lf_handles, loc="lower center", bbox_to_anchor=(0.5, -0.02),
+               ncol=min(5, len(m_handles) + len(lf_handles)), fontsize=8)
+    fig.suptitle("Molloy–Reed ratio vs giant component (color = m; marker = deletion intensity)")
+    fig.tight_layout(rect=(0, 0.12, 1, 0.94))
+    return _save(fig, ctx, "molloy_reed_vs_giant_by_m")
+
+
+def _fig_molloy_reed_by_deletion(rows, ctx):
+    """Color by deletion intensity and facet on deletion exponent; marker shape encodes m."""
+    pts = _molloy_points(rows)
+    if not pts:
+        return []
+    m_vals = sorted({p[2] for p in pts})
+    a_vals = sorted({p[3] for p in pts})
+    lf_vals = sorted({p[4] for p in pts})
+    markers = dict(zip(m_vals, ["o", "s", "^", "D", "v", "P", "X"]))
+    cmap = plt.cm.viridis
+    norm = plt.Normalize(min(lf_vals), max(lf_vals) if max(lf_vals) > min(lf_vals) else min(lf_vals) + 1)
+    fig, axes = plt.subplots(1, len(a_vals), figsize=(4.5 * len(a_vals), 4.3), squeeze=False,
+                             sharex=True, sharey=True)
+    for ax, a in zip(axes[0], a_vals):
+        for m in m_vals:
+            sel = [p for p in pts if p[2] == m and p[3] == a]
+            if sel:
+                ax.scatter([p[0] for p in sel], [p[1] for p in sel],
+                           c=[p[4] for p in sel], cmap=cmap, norm=norm,
+                           s=19, alpha=0.48, marker=markers[m], edgecolors="none")
+        ax.axvline(2.0, ls="--", color="gray", lw=0.8)
+        ax.set_title(f"a = {a:g}")
+        ax.set_xscale("log")
+        ax.grid(alpha=0.25)
+        ax.set_xlabel("<k²> / <k> (Molloy–Reed ratio)")
+    axes[0][0].set_ylabel("largest component / n")
+    sm = plt.cm.ScalarMappable(norm=norm, cmap=cmap)
+    sm.set_array([])
+    fig.subplots_adjust(left=0.07, right=0.9, bottom=0.18, top=0.84, wspace=0.16)
+    cbar = fig.colorbar(sm, cax=fig.add_axes([0.92, 0.22, 0.018, 0.56]))
+    cbar.set_label("deletion intensity λ/m")
+    m_handles = [Line2D([], [], marker=markers[m], ls="", color="0.35", label=f"m = {m}") for m in m_vals]
+    fig.legend(handles=m_handles, loc="lower center", bbox_to_anchor=(0.5, -0.02),
+               ncol=len(m_handles), fontsize=8)
+    fig.suptitle("Molloy–Reed ratio vs giant component (color = deletion intensity)", y=0.96)
+    return _save(fig, ctx, "molloy_reed_vs_giant_by_deletion")
 
 
 # ====================================================================== matching (H3)

@@ -55,6 +55,21 @@ class PowerShift:
         return f"{self.scale:g}*n^{self.alpha:g}"
 
 
+@dataclass(frozen=True)
+class PowerLogShift:
+    """c(n) = scale * n**alpha * log(n)**beta."""
+
+    alpha: float = 1.0
+    beta: float = 1.0
+    scale: float = 1.0
+
+    def __call__(self, n: int) -> float:
+        return self.scale * n**self.alpha * math.log(n)**self.beta
+
+    def label(self) -> str:
+        return f"{self.scale:g}*n^{self.alpha:g}*log(n)^{self.beta:g}"
+
+
 def resolve_shift(c: ShiftLike, n: int) -> float:
     """Return the numeric value of the shift for target size n."""
     value = float(c(n)) if callable(c) else float(c)

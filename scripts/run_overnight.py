@@ -29,7 +29,8 @@ Examples (from the project root)
   python scripts/run_overnight.py --out results/night --summarize-only        # rebuild CSVs
 
 Shift specs for --c: a number ("0", "1.5"), "log" / "log2" (= 1*log n / 2*log n),
-"pow0.5" (= n^0.5) or "pow0.5x2" (= 2*n^0.5).
+"pow0.5" (= n^0.5) or "pow0.5x2" (= 2*n^0.5). Also: "nlog" (= n log n),
+"n2log" (= n^2 log n), and "n/log" (= n/log n).
 """
 from __future__ import annotations
 
@@ -53,6 +54,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from spad import (  # noqa: E402
     ConstantShift,
     LogShift,
+    PowerLogShift,
     PowerShift,
     SPADModel,
     SPADParams,
@@ -90,6 +92,12 @@ GROUP_KEYS = ["n", "m", "c_spec", "lam_frac", "a", "r"]
 # ====================================================================== parsing helpers
 def parse_shift(spec: str):
     s = spec.strip().lower()
+    if s == "nlog":
+        return PowerLogShift(1.0, 1.0)
+    if s == "n2log":
+        return PowerLogShift(2.0, 1.0)
+    if s == "n/log":
+        return PowerLogShift(1.0, -1.0)
     if s.startswith("log"):
         return LogShift(float(s[3:]) if len(s) > 3 else 1.0)
     if s.startswith("pow"):
@@ -278,7 +286,7 @@ def parse_args():
     p.add_argument("--preset", choices=sorted(PRESETS), default="night")
     p.add_argument("--n", type=_csv(int), help="comma-separated final sizes (overrides preset)")
     p.add_argument("--m", type=_csv(int), help="comma-separated values of m")
-    p.add_argument("--c", type=_csv(str), help="comma-separated shift specs, e.g. 0,1,log,pow0.5")
+    p.add_argument("--c", type=_csv(str), help="comma-separated shifts: numbers, log*, pow*, nlog, n2log, n/log")
     p.add_argument("--lam-fracs", type=_csv(float), help="comma-separated lambda/m values in [0,1)")
     p.add_argument("--a", type=_csv(float), help="comma-separated deletion exponents")
     p.add_argument("--reps", type=int, help="replicates per configuration")

@@ -1,0 +1,23 @@
+# Figures from `results\night04_12` (7200 runs)
+
+- `giant_vs_lambda_m2_a-1.png`
+- `giant_vs_lambda_m2_a0.png`
+- `giant_vs_lambda_m2_a1.png`
+- `giant_vs_lambda_m3_a-1.png`
+- `giant_vs_lambda_m3_a0.png`
+- `giant_vs_lambda_m3_a1.png`
+- `second_component_vs_lambda_m2_a-1.png`
+- `second_component_vs_lambda_m2_a0.png`
+- `second_component_vs_lambda_m2_a1.png`
+- `second_component_vs_lambda_m3_a-1.png`
+- `second_component_vs_lambda_m3_a0.png`
+- `second_component_vs_lambda_m3_a1.png`
+- `nontrivial_components_vs_lambda_m2_a-1.png`
+- `nontrivial_components_vs_lambda_m2_a0.png`
+- `nontrivial_components_vs_lambda_m2_a1.png`
+- `nontrivial_components_vs_lambda_m3_a-1.png`
+- `nontrivial_components_vs_lambda_m3_a0.png`
+- `nontrivial_components_vs_lambda_m3_a1.png`
+- `molloy_reed_vs_giant.png`
+- `molloy_reed_vs_giant_by_m.png`
+- `molloy_reed_vs_giant_by_deletion.png`

@@ -35,7 +35,7 @@ Isolated vertices stay in the graph (inactive users); with `c>0` they can receiv
 
 ```
 spad/
-  shifts.py       ConstantShift, LogShift, PowerShift (picklable c(n) objects), resolve_shift
+  shifts.py       ConstantShift, LogShift, PowerShift, PowerLogShift (picklable c(n) objects), resolve_shift
   params.py       SPADParams (validated dataclass; from_lambda(n, m, lam, ...))
   graph.py        DynamicGraph: adjacency sets + edge list with O(1) random edge / removal,
                   degree histogram, max degree, isolated count, check_consistency()
@@ -52,6 +52,7 @@ plotting/
   figures.py      all figure functions, grouped: isolated, giant, matching, degree, diagnostics
   plot_results.py CLI: python plotting/plot_results.py --results results/<run> -> figures/<run>/
 figures/          OUTPUT folder for the plots (one subfolder per experiment; regenerate freely)
+experiment_interpretations/  written interpretation and provenance notes for completed overnight sweeps
 ```
 
 Metrics available in `GraphMetrics`: `n_vertices, n_edges, mean_degree, max_degree, min_degree, second_moment (<k^2>), molloy_reed_ratio (<k^2>/<k>), n_isolated, frac_isolated, n_leaves, n_components, largest_component, second_largest_component, smallest_component, smallest_nontrivial_component, giant_fraction, matching_size, matching_deficiency, has_perfect_matching, matching_kernel_vertices`. Degree distribution: `degree_distribution(graph)`.
@@ -75,7 +76,7 @@ Done:
 - [x] 25 unit tests (graph consistency, exactness of both kernels against analytic probabilities, edge counts, isolated vertices under deletion, matching vs networkx).
 
 Not done / next steps:
-- [x] Overnight runner `scripts/run_overnight.py` written (see §8). Only `--dry-run` was checked (it counts tasks: preset `night` = 720 configurations x 10 reps = 7200 runs).
+- [x] Overnight experiments completed and summarized: first sweep (`night04_12`, 7200 runs, 5.72 h) and shift-scaling/larger-m sweep (`night_06_12`, 6000 runs, 8.37 h). Both logged zero errors and zero matching timeouts. See [`experiment_interpretations/`](experiment_interpretations/README.md) for per-run interpretations and source links.
 - [x] Plotting code `plotting/` (13 figure types). Tested only on random placeholder rows with the same schema (deleted afterwards); **never run on real results** — the first real run may reveal layout problems (e.g. ranges, legends); fix them here.
 - [x] User runs `--preset smoke` first, then the long run; record timings, failures and results here.
 - [ ] Mean-field rate equations and limiting degree distribution (see §6); compare with simulated degree histograms.
@@ -129,7 +130,7 @@ Behaviour of `scripts/run_overnight.py`:
 - Limits: `--max-hours` (stop submitting), `--matching-max-n` (default 100000, skip matching above it), `--matching-timeout` (default 900 s per matching, Linux/macOS only; recorded as `matching_status = "timeout"`). Rows have `matching_status` in {ok, timeout, skipped}; matching columns are `None` unless `ok`.
 - Tasks are ordered replicate-by-replicate (small `n` first inside each replicate), so a stopped run still has balanced replicates.
 - Per-run timings `t_sim`, `t_metrics`, `t_matching` are recorded: use them to calibrate the next run and fill in the performance note in §4.
-- Plots: `python plotting/plot_results.py --results results/night` writes PNGs + `index.md` to `figures/night/` (`--formats png,pdf`, `--dpi`, `--only isolated,giant,matching,degree,diagnostics`, `--degree-n N`). Needs `runs.jsonl` for the degree plots (`runs.csv` works for the rest). Figures (one file per (m, a) where noted): `isolated_vs_lambda`, `isolated_count_vs_n` (H1); `giant_vs_lambda`, `second_component_vs_lambda`, `nontrivial_components_vs_lambda`, `molloy_reed_vs_giant` (heuristic check: <k^2>/<k> vs giant fraction); `perfect_matching_vs_lambda`, `deficiency_vs_lambda`, `excess_deficiency_vs_lambda` (unmatched non-isolated vertices / n, tests H3), `deficiency_vs_isolated` (deficiency >= #isolated; distance from the diagonal = obstruction beyond isolated vertices); `degree_ccdf` (H2, averaged histograms, rows = a, curves = lambda/m), `max_degree_vs_n`; `diagnostics` (run times, matching status, fallbacks). Error bars are standard errors of the mean over replicates. Perfect-matching probabilities use runs with matching status `ok` only.
+- Plots: `python plotting/plot_results.py --results results/night` writes PNGs + `index.md` to `figures/night/` (`--formats png,pdf`, `--dpi`, `--only isolated,giant,matching,degree,diagnostics`, `--degree-n N`). Needs `runs.jsonl` for the degree plots (`runs.csv` works for the rest). Figures (one file per (m, a) where noted): `isolated_vs_lambda`, `isolated_count_vs_n` (H1); `giant_vs_lambda`, `second_component_vs_lambda`, `nontrivial_components_vs_lambda`; Molloy–Reed scatter views include `molloy_reed_vs_giant` (color = shift, marker = deletion exponent), `molloy_reed_vs_giant_by_m` (color = m, marker = deletion level, panels = a), and `molloy_reed_vs_giant_by_deletion` (color = deletion level, marker = m, panels = a); `perfect_matching_vs_lambda`, `deficiency_vs_lambda`, `excess_deficiency_vs_lambda` (unmatched non-isolated vertices / n, tests H3), `deficiency_vs_isolated` (deficiency >= #isolated; distance from the diagonal = obstruction beyond isolated vertices); `degree_ccdf` (H2, averaged histograms, rows = a, curves = lambda/m), `max_degree_vs_n`; `diagnostics` (run times, matching status, fallbacks). Error bars are standard errors of the mean over replicates. Perfect-matching probabilities use runs with matching status `ok` only.
 - The grids in the presets are generic exploration grids, not yet tuned to the thresholds; threshold-specific scalings of `q(n)` / `c(n)` still have to be chosen (see §5).
 
 ```python
@@ -141,6 +142,9 @@ print(compute_metrics(g).to_dict())
 
 ## 9. Changelog
 
+- v0.6.0: added two alternative Molloy–Reed scatter encodings: color by `m` or by deletion intensity `λ/m`, with panels for deletion exponent `a`.
+- v0.5.0: added written interpretations and provenance notes for the two completed overnight experiments under `experiment_interpretations/`; recorded their completion and outputs here.
+- v0.4.0: added `PowerLogShift` and runner specs for `n log n`, `n^2 log n`, and `n/log n` for the follow-up scaling sweep.
 - v0.3.0: added `plotting/` (data loading, 13 figure types, CLI) and the `figures/` output folder; `matplotlib` added to requirements.
 - v0.2.0: added `scripts/run_overnight.py` (resumable experiment runner with time budget, matching limits/timeouts, JSONL output, CSV summaries).
 - v0.1.0: first implementation (model, kernels, metrics, matching, experiments helpers, 25 tests, quickstart, this file).
