@@ -1,0 +1,400 @@
+\section{Mean-Field Derivation}
+\label{app:derivation}
+
+This appendix derives the mean-field rate equation~\eqref{eq:rate} for uniform
+deletion ($a=0$) and solves it. We obtain the degree distribution without deletion,
+a closed form for the fraction of isolated vertices, and the tail of the degree
+distribution. All formulas were checked numerically (\cref{app:checks}). The case
+$a\neq0$ is discussed in \cref{app:nonuniform}.
+
+Throughout we write
+\begin{equation}
+  A = 2(m-\lambda)+c, \qquad
+  \alpha = \frac{m}{A}, \qquad
+  \beta = \frac{\lambda}{m-\lambda},
+  \label{eq:alphabeta}
+\end{equation}
+so that $\alpha>0$, and $\beta\ge0$ with $\beta=0$ iff $\lambda=0$.
+
+% =====================================================================
+\subsection{The rate equation}
+\label{app:rate}
+
+Let $N_t$, $E_t$ and $N_k(t)$ be the number of vertices, the number of edges and
+the number of vertices of degree $k$ after step $t$. Vertices are labelled
+$0,\dots,t$, so $N_t=t+1$. As long as edges remain,
+$E_t=E_{t-1}+m-D_t$ with $D_t$ i.i.d.\ of mean $\lambda<m$. Hence
+$E_t/t\to m-\lambda$ almost surely by the strong law of large numbers. (The edge
+count has positive drift, so the cap ``if fewer than $D_t$ edges exist'' is
+triggered only finitely often.) The total
+attachment weight is $W_t=\sum_u(d_u+c)=2E_t+cN_t$, so $W_t/t\to A$.
+
+\paragraph{Attachment.}
+In step $t+1$ the $m$ targets are drawn by successive sampling without
+replacement. A vertex $u$ of degree $k$ is therefore chosen with probability
+\[
+  \frac{m(k+c)}{W_t}\bigl(1+O\bigl((k_{\max}+c)/W_t\bigr)\bigr).
+\]
+The correction comes from the weights of the targets already chosen, each at most
+$k_{\max}+c$. It vanishes as $t\to\infty$ because $k_{\max}=o(t)$ and $c/W_t\le
+1/N_t$.
+
+\paragraph{Deletion.}
+For $a=0$ each removal picks a uniform edge, so a fixed vertex of degree $k$ loses
+an edge with probability $k/E$. Over the $D_t$ removals of a step it therefore
+loses on average $\lambda k/E_t\,(1+O(1/t))$ edges. The $O(1/t)$ term accounts
+for the $m$ edges added earlier in the same step and the changes of $E$ during the
+step.
+
+\paragraph{Mean-field approximation.}
+We neglect events of probability $O(t^{-2})$ per vertex: a vertex being chosen as
+a target and losing an edge in the same step, two of its edges being deleted in
+the same step, and the new vertex losing an edge in the step in which it arrives.
+They change $N_k$ by $O(1/t)$ in expectation. The expected one-step change is then
+\begin{align*}
+  &\E\bigl[N_k(t+1)-N_k(t)\mid G_t\bigr] \\
+  &\quad= \frac{m}{W_t}\bigl[(k-1+c)N_{k-1}(t)-(k+c)N_k(t)\bigr]
+  + \frac{\lambda}{E_t}\bigl[(k+1)N_{k+1}(t)-kN_k(t)\bigr] \\
+  &\qquad + \mathbf 1\{k=m\} + o(1),
+\end{align*}
+with $N_{-1}\equiv0$. We now make the standard mean-field assumption that
+$N_k(t)=p_kt+o(t)$ for constants $p_k$, so that the expected increments converge
+to $p_k$. Substituting $W_t\approx At$ and $E_t\approx(m-\lambda)t$ gives, for
+$k\ge0$,
+\begin{equation}
+  p_k = \alpha\bigl[(k-1+c)p_{k-1}-(k+c)p_k\bigr]
+      + \beta\bigl[(k+1)p_{k+1}-kp_k\bigr]
+      + \mathbf 1\{k=m\},
+  \qquad p_{-1}=0 ,
+  \label{eq:rate-app}
+\end{equation}
+which is~\eqref{eq:rate}. Equivalently, for $k\ge0$,
+\begin{equation}
+  \beta(k+1)p_{k+1} = \bigl[1+\alpha(k+c)+\beta k\bigr]p_k
+                    - \alpha(k-1+c)p_{k-1} - \mathbf 1\{k=m\}.
+  \label{eq:recurrence}
+\end{equation}
+
+\begin{remark}[Size-dependent shift]
+The derivation holds for any fixed $c\ge0$. The identity $W_t=2E_t+cN_t$ is exact,
+so $W_t/t\to A$ also when $c$ is very large. In \SPAD\ the shift $c=c(n)$ depends
+on the final size, and we apply~\eqref{eq:rate-app} with that value. This assumes
+that the degree distribution has reached its stationary form by time $n$. The
+comparison with the simulations in \cref{app:checks} supports this: the predicted
+isolated fraction is within $0.03$ of the simulated one already at $n=10^3$, and
+within $0.004$ at $n=3\cdot10^4$.
+\end{remark}
+
+\begin{remark}[Shift $c=0$]
+For $c=0$ the $k=0$ equation has no attachment outflow ($\alpha(0+c)p_0=0$):
+isolated vertices are never reconnected, as in the model.
+\end{remark}
+
+% =====================================================================
+\subsection{Consistency: normalisation and mean degree}
+\label{app:moments}
+
+Assume that $\sum_kkp_k<\infty$ and $k^2p_k\to0$. This holds for every solution
+below, whose tails are either power laws with exponent $\gamma\ge3$
+(\cref{app:nodeletion,prop:steeper}) or lighter. Summing~\eqref{eq:rate-app} over
+$k\le K$, both brackets telescope to boundary terms of order $Kp_K$, which vanish
+as $K\to\infty$; hence $\sum_kp_k=1$. Multiplying by $k$ and summing, the
+boundary terms are of order $K^2p_K\to0$, and
+\[
+  \sum_k k\bigl[(k-1+c)p_{k-1}-(k+c)p_k\bigr]=\langle k\rangle+c,
+  \qquad
+  \sum_k k\bigl[(k+1)p_{k+1}-kp_k\bigr]=-\langle k\rangle ,
+\]
+hence $\langle k\rangle=\alpha(\langle k\rangle+c)-\beta\langle k\rangle+m$. The value
+$\langle k\rangle=2(m-\lambda)$ solves this equation, because
+$\alpha\bigl(2(m-\lambda)+c\bigr)=m$ and $2\beta(m-\lambda)=2\lambda$. This agrees
+with $2E_t/N_t\to2(m-\lambda)$.
+
+% =====================================================================
+\subsection{No deletion}
+\label{app:nodeletion}
+
+For $\lambda=0$ we have $\beta=0$ and $A=2m+c$, and~\eqref{eq:rate-app} becomes the
+first-order recurrence $\bigl[1+\alpha(k+c)\bigr]p_k=\alpha(k-1+c)p_{k-1}+\mathbf 1\{k=m\}$.
+Hence $p_k=0$ for $k<m$, and with $\theta=A/m=2+c/m$,
+\begin{equation}
+  p_k=\theta\,
+  \frac{\Gamma(k+c)\,\Gamma(m+c+\theta)}{\Gamma(m+c)\,\Gamma(k+c+1+\theta)},
+  \qquad k\ge m .
+  \label{eq:nodeletion}
+\end{equation}
+Indeed $p_m=1/\bigl(1+\alpha(m+c)\bigr)=\theta/(m+c+\theta)$, and
+$p_k/p_{k-1}=(k-1+c)/(k+c+\theta)$ for $k>m$. Since
+$\Gamma(k+c)/\Gamma(k+c+1+\theta)\sim k^{-(1+\theta)}$, the tail is a power law with
+exponent $\gamma=1+\theta=3+c/m$, as for shifted preferential
+attachment~\cite{vanderhofstad2016}. In particular there are no isolated vertices
+($p_0=0$).
+
+% =====================================================================
+\subsection{With deletion: isolated vertices}
+\label{app:isolated}
+
+From now on $\lambda>0$, so $\beta>0$. The $k=0$ equation gives the boundary
+condition
+\begin{equation}
+  (1+\alpha c)\,p_0=\beta\,p_1 .
+  \label{eq:boundary}
+\end{equation}
+
+\begin{proposition}[Isolated vertices]
+\label{prop:p0positive}
+If $\lambda>0$, every non-negative solution of~\eqref{eq:rate-app} has $p_0>0$,
+whatever the value of $c\ge0$.
+\end{proposition}
+
+\begin{proof}
+Suppose $p_0=0$. Then $p_1=0$ by~\eqref{eq:boundary}. For $1\le k\le m-1$ the
+recurrence~\eqref{eq:recurrence} has no source term, so by induction
+$p_0=\dots=p_m=0$. The equation for $k=m$ then reads $\beta(m+1)p_{m+1}=-1$, so
+$p_{m+1}<0$, a contradiction.
+\end{proof}
+
+In the mean-field picture, a positive fraction of vertices is therefore isolated
+for every fixed $\lambda>0$, and no choice of the shift alone can make this
+fraction vanish. This is the first statement of H1; its consequences for a
+threshold are discussed in \cref{app:threshold}.
+
+\paragraph{Generating function.}
+Let $G(z)=\sum_{k\ge0}p_kz^k$. Since $\sum_kp_k=1$, $G$ is continuous on $[0,1]$
+with $0\le G\le1$, and $p_0=G(0)$. Using
+$\sum_k(k-1+c)p_{k-1}z^k=z(zG'+cG)$, $\sum_k(k+c)p_kz^k=zG'+cG$,
+$\sum_k(k+1)p_{k+1}z^k=G'$ and $\sum_kkp_kz^k=zG'$, \eqref{eq:rate-app} becomes the
+linear first-order equation
+\begin{equation}
+  (1-z)(\alpha z-\beta)\,G'(z)+\bigl[1+\alpha c(1-z)\bigr]G(z)=z^m .
+  \label{eq:ode}
+\end{equation}
+Its singular points are $z=1$ and $z_*=\beta/\alpha$. With the partial fraction
+\[
+  \frac{1}{(1-z)(\alpha z-\beta)}
+  =\frac{1}{\alpha-\beta}\Bigl[\frac{1}{1-z}+\frac{\alpha}{\alpha z-\beta}\Bigr]
+  \qquad(\alpha\ne\beta),
+\]
+an integrating factor of~\eqref{eq:ode} is
+\begin{equation}
+  \mu(z)=|\alpha z-\beta|^{\,c+\tilde\nu}\,(1-z)^{-\tilde\nu},
+  \qquad \tilde\nu=\frac{1}{\alpha-\beta},
+  \label{eq:intfactor}
+\end{equation}
+and on every interval that avoids $z_*$ and $1$
+\begin{equation}
+  \bigl(\mu G\bigr)'(z)=\frac{\mu(z)\,z^m}{(1-z)(\alpha z-\beta)} .
+  \label{eq:muG}
+\end{equation}
+The general solution is a particular solution plus $C/\mu$. Since $G$ is bounded
+on $[0,1]$, we must have $C=0$ whenever $1/\mu$ is unbounded at a singular point in
+$[0,1]$. This condition selects the solution in each regime below. Let
+$\nu=1/|\alpha-\beta|$, let $B$ be the Beta function and ${}_2F_1$, ${}_1F_1$ the
+Gauss and Kummer hypergeometric functions.
+
+\paragraph{Regime $\alpha>\beta$.}
+Here $\tilde\nu=\nu>0$ and $z_*\in(0,1)$. On $(0,z_*)$ we have $\alpha z-\beta<0$, and
+$\mu(z)=(\beta-\alpha z)^{c+\nu}(1-z)^{-\nu}\to0$ as $z\uparrow z_*$, so $\mu G\to0$
+there. Integrating~\eqref{eq:muG} from $0$ to $z_*$ and using $\mu(0)=\beta^{c+\nu}$,
+\[
+  p_0=G(0)=\beta^{-(c+\nu)}\int_0^{z_*}(\beta-\alpha x)^{c+\nu-1}(1-x)^{-\nu-1}x^m\,dx .
+\]
+The substitution $x=z_*y$ and Euler's integral for ${}_2F_1$ give
+\begin{equation}
+  p_0=\frac{\beta^m}{\alpha^{m+1}}\,B(m+1,\,c+\nu)\;
+      {}_2F_1\!\Bigl(\nu+1,\,m+1;\,m+1+c+\nu;\,\frac{\beta}{\alpha}\Bigr).
+  \label{eq:p0-pl}
+\end{equation}
+
+\paragraph{Regime $\alpha<\beta$.}
+Here $\tilde\nu=-\nu<0$ and $z_*>1$, so $\alpha z-\beta<0$ on $[0,1)$ and
+$\mu(z)=(\beta-\alpha z)^{c-\nu}(1-z)^{\nu}\to0$ as $z\uparrow1$. Integrating
+from $0$ to $1$,
+\[
+  p_0=\beta^{-(c-\nu)}\int_0^1(\beta-\alpha x)^{c-\nu-1}(1-x)^{\nu-1}x^m\,dx ,
+\]
+that is,
+\begin{equation}
+  p_0=\frac{1}{\beta}\,B(m+1,\,\nu)\;
+      {}_2F_1\!\Bigl(\nu+1-c,\,m+1;\,m+1+\nu;\,\frac{\alpha}{\beta}\Bigr).
+  \label{eq:p0-exp}
+\end{equation}
+In both regimes the same computation near $z=1$ gives $G(1)=1/(\nu|\alpha-\beta|)=1$,
+which confirms the normalisation. The critical case $\alpha=\beta$ is the limit
+of either formula; we evaluate it numerically.
+
+\paragraph{Large shift.}
+As $c\to\infty$ with $m$ and $\lambda$ fixed, $\alpha\to0$, $\alpha(k+c)\to m$, and
+eventually $\alpha<\beta$. The limit of~\eqref{eq:rate-app} is the equation for
+uniform attachment with uniform deletion,
+\begin{equation}
+  p_k=m\,(p_{k-1}-p_k)+\beta\bigl[(k+1)p_{k+1}-kp_k\bigr]+\mathbf 1\{k=m\}.
+  \label{eq:rate-uniform}
+\end{equation}
+Its generating function satisfies $\beta(1-z)G'=\bigl[1+m(1-z)\bigr]G-z^m$, with
+integrating factor $(1-z)^{1/\beta}e^{-mz/\beta}$. Kummer's integral then gives
+\begin{equation}
+  p_0^{(\infty)}=\frac1\beta\,B\Bigl(m+1,\frac1\beta\Bigr)\;
+  {}_1F_1\Bigl(m+1;\,m+1+\frac1\beta;\,-\frac m\beta\Bigr)>0 .
+  \label{eq:p0-limit}
+\end{equation}
+This is the confluent limit of~\eqref{eq:p0-exp}. All shifts of the second sweep
+($c(n)\ge\sqrt n\ge31$) are close to this limit, which explains why their
+isolated fractions are almost the same.
+
+% =====================================================================
+\subsection{Tail of the degree distribution}
+\label{app:tail}
+
+For $k>m$, \eqref{eq:recurrence} is a homogeneous three-term recurrence with
+coefficients linear in $k$. Substituting $p_k=x^kk^{\rho}(1+O(1/k))$, the terms of
+order $k$ give the characteristic equation
+$\beta x^2-(\alpha+\beta)x+\alpha=(x-1)(\beta x-\alpha)=0$, with roots $x=1$ and
+$x=\alpha/\beta$. The terms of order one fix $\rho$:
+\begin{itemize}
+\item for $x=1$: $(\beta-\alpha)(1+\rho)=1$, so $p_k\asymp k^{-1-1/(\alpha-\beta)}$;
+\item for $x=\alpha/\beta$: $(\alpha-\beta)(1+\rho-c)=1$, so
+  $p_k\asymp(\alpha/\beta)^k\,k^{\,c-1+1/(\alpha-\beta)}$.
+\end{itemize}
+The stationary distribution has finite mean $2(m-\lambda)$
+(\cref{app:moments}), so $\sum_kkp_k<\infty$. If $\alpha>\beta$, the second
+solution grows exponentially, so $p_k$ follows the first. If $\alpha<\beta$, the
+first solution behaves like $k^{-1+\nu}$, so $\sum_kkp_k$ diverges, and $p_k$
+follows the second. Therefore:
+
+\begin{proposition}[Tail regimes]
+\label{prop:tail}
+Let $\lambda>0$ and $\nu=1/|\alpha-\beta|$. Then, within the mean-field approximation:
+\begin{enumerate}
+\item if $\alpha>\beta$, the tail is a power law, $p_k\asymp k^{-\gamma}$ with
+  \begin{equation}
+    \gamma=1+\frac{1}{\alpha-\beta}
+    =1+\frac{A(m-\lambda)}{m(m-\lambda)-\lambda A};
+    \label{eq:gamma}
+  \end{equation}
+\item if $\alpha<\beta$, the tail is exponential,
+  $p_k\asymp(\alpha/\beta)^k\,k^{\,c-1-\nu}$;
+\item if $\alpha=\beta$, the tail is a stretched exponential:
+  $\log p_k=-2\sqrt{k/\alpha}\,\bigl(1+o(1)\bigr)$.
+\end{enumerate}
+\end{proposition}
+
+The condition $\alpha>\beta$ is $m(m-\lambda)>\lambda\bigl(2(m-\lambda)+c\bigr)$. With
+$f=\lambda/m$ it reads
+\begin{equation}
+  m(1-f)(1-2f)>f\,c .
+  \label{eq:plcondition}
+\end{equation}
+For $c=0$ this is $f<1/2$, and~\eqref{eq:gamma} simplifies to
+$\gamma=2+m/(m-2\lambda)$. For any $c>0$ the power-law regime requires $f<1/2$
+and disappears once $c\ge m(1-f)(1-2f)/f$. In particular, for every fixed
+$\lambda>0$ a shift growing with $n$ eventually gives an exponential tail.
+
+For the critical case we use a continuum approximation, not the expansion above.
+With $\alpha=\beta$, \eqref{eq:recurrence} becomes
+$\alpha\,\Delta^2(kp_k)-\alpha c\,(p_k-p_{k-1})-p_k=0$, where $\Delta^2$ is the
+centred second difference. Its continuum form is $\alpha(kp)''-\alpha c\,p'-p=0$.
+Substituting $p=e^{-S(k)}$ with $S=b\sqrt k$, the leading terms give
+$\alpha b^2/4=1$, that is, $b=2/\sqrt\alpha$.
+
+\begin{proposition}[Deletion steepens the tail]
+\label{prop:steeper}
+If $\lambda>0$ and $\alpha>\beta$, then $\gamma>3+c/m$.
+\end{proposition}
+
+\begin{proof}
+Write $u=m-\lambda$, $A_0=2m+c$ and $D=mu-\lambda A>0$. By~\eqref{eq:gamma},
+\[
+  \gamma-1-\frac{A_0}{m}=\frac{mAu-A_0D}{mD}
+  =\frac{mu(A-A_0)+\lambda AA_0}{mD}
+  =\frac{\lambda\,(AA_0-2mu)}{mD},
+\]
+since $A-A_0=-2\lambda$. Moreover
+$AA_0-2mu=(2u+c)(2m+c)-2mu=2mu+2c(m+u)+c^2>0$.
+\end{proof}
+
+Therefore, in mean field, uniform deletion always makes the power-law tail steeper
+than shifted preferential attachment with the same $m$ and $c$; at the critical
+line $\alpha=\beta$ the exponent diverges. This is the baseline against which H2
+compares $a\neq0$.
+
+% =====================================================================
+\subsection{Small deletion rate and the isolated-vertex threshold}
+\label{app:threshold}
+
+Let $\lambda\to0$ with $m$ and $c$ fixed. Then $\beta=\lambda/m+O(\lambda^2)$,
+$\alpha\to1/\theta$ with $\theta=2+c/m$, $\nu\to\theta$, and the ${}_2F_1$ factor
+in~\eqref{eq:p0-pl} tends to one, so
+\begin{equation}
+  p_0=K_{m,c}\,\lambda^m\bigl(1+O(\lambda)\bigr),\qquad
+  K_{m,c}=\frac{\theta^{\,m+1}}{m^m}\,B(m+1,\,c+\theta).
+  \label{eq:p0-small}
+\end{equation}
+The power $\lambda^m$ reflects that a vertex that never gains an edge has to lose
+all of its $m$ initial edges to become isolated. As $c\to\infty$,
+$K_{m,c}\to m!/\bigl(m^m(m+1)^{m+1}\bigr)$, which is still positive; the shift only
+changes the constant.
+
+\paragraph{Heuristic threshold.}
+Suppose~\eqref{eq:p0-small} remains valid when the deletion rate depends on the
+size, $\lambda=\lambda(n)\to0$. The expected number of isolated vertices is then
+$\E[\niso]\approx K_{m,c}\,n\,\lambda(n)^m$. This tends to $0$ if
+$\lambda(n)=o(n^{-1/m})$ and to $\infty$ if $\lambda(n)n^{1/m}\to\infty$, so the
+mean field predicts an isolated-vertex threshold at
+\begin{equation}
+  \lambda(n)\asymp n^{-1/m},
+  \label{eq:threshold}
+\end{equation}
+for every shift (constant or growing). The shift only changes the constant
+$K_{m,c}$. This is a first-moment heuristic, not a proof. It neglects
+non-stationary effects of order $O(1)$ (for example the initial clique and the
+oldest vertices), and it says nothing about the concentration of $\niso$.
+\todo{Test~\eqref{eq:threshold} with a finite-size-scaling sweep in
+$\lambda=\Lambda n^{-1/m}$ for several $\Lambda$.}
+
+% =====================================================================
+\subsection{Numerical verification}
+\label{app:checks}
+
+The script \texttt{scripts/check\_meanfield.py} in the repository performs the
+following checks; it runs no simulation.
+\begin{enumerate}
+\item The closed forms~\eqref{eq:p0-pl} and~\eqref{eq:p0-exp} agree with the
+  solution of~\eqref{eq:rate-app} truncated at $k=4\cdot10^5$ (a banded linear
+  system) to relative error $\le10^{-15}$. The grid is $m\in\{1,2,3,6\}$,
+  $c\in\{0,1,5,9.21,100\}$ and seven values of $f\in[0.05,0.9]$, excluding the
+  critical points.
+  \Cref{eq:nodeletion} agrees with the numerical solution for $\lambda=0$ to
+  absolute error $\le10^{-13}$. \Cref{eq:p0-limit} agrees with the numerical
+  solution at $c=10^9$ to relative error $\le10^{-7}$, the size of the finite-$c$
+  correction.
+\item The numerical solutions satisfy $\sum_kp_k=1$ and
+  $\langle k\rangle=2(m-\lambda)$ up to truncation error.
+\item Local tail exponents and ratios $p_{k+1}/p_k$ at $k=10^6$ match
+  \cref{prop:tail}. Close to the critical line the asymptotic regime starts only
+  at very large $k$: for $m=6$, $c=9.21$, $f=0.25$, the ratio $p_{k+1}/p_k$ is
+  still $1.4\%$ away from its asymptotic form at $k=10^4$. The finite-$k$
+  corrections must be kept in mind when fitting tails of simulated graphs.
+\item $p_0/(K_{m,c}\lambda^m)\to1$ as $\lambda\to0$, with error $O(\lambda)$.
+\item For all simulated configurations with uniform deletion ($a=0$, 130
+  configurations at $n=3\cdot10^4$), the mean-field $p_0$ differs from the mean
+  simulated isolated fraction by at most $0.004$. The median difference is about
+  $0.6$ standard errors of the mean.
+\end{enumerate}
+\todo{Move the comparison of item 5 to the Results as a figure (simulated isolated
+fraction vs.\ $p_0$), and add a comparison of~\eqref{eq:gamma} with the simulated
+degree CCDFs.}
+
+% =====================================================================
+\subsection{Non-uniform deletion ($a\neq0$)}
+\label{app:nonuniform}
+
+For $a\ne0$ the rate equation does not close in the degree distribution alone. A
+vertex $u$ of degree $k$ loses an edge with probability proportional to
+$\sum_{v\sim u}(k+d_v)^a$, which depends on the degrees of its neighbours.
+Closing the equation therefore needs the joint degree distribution of the two
+endpoints of an edge, or an approximation such as neglecting degree correlations,
+where $d_v$ is replaced by a degree drawn from the excess-degree distribution
+$kp_k/\langle k\rangle$.
+\todo{Derive the uncorrelated-neighbour closure for $a\neq0$ and compare with
+simulations; expect it to be less accurate than the $a=0$ theory.}

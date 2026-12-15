@@ -1,0 +1,101 @@
+\section{Introduction}
+\label{sec:introduction}
+
+Online social networks are not only growing: users leave, ties fade and accounts
+become inactive. Classical generative models capture growth well but rarely the
+loss of ties. The Barab\'asi--Albert (BA) model~\cite{barabasi1999} combines growth
+with preferential attachment and produces scale-free degree
+distributions~\cite{albert2002}. Because every new vertex brings a fixed number $m$
+of edges and no edge is ever removed, every vertex keeps degree at least $m$. The
+model therefore has no isolated vertices and cannot represent inactive users.
+
+Random graph theory, on the other hand, is known for sharp phase transitions. In
+the Erd\H{o}s--R\'enyi (ER) graph $G(n,p)$~\cite{erdos1959}, isolated vertices
+disappear around $p=\log n/n$, and for even $n$ a perfect matching appears
+essentially at the same moment~\cite{erdos1966,bollobas2001}. In the language of
+Dorogovtsev and Mendes, ER graphs and the configuration model are
+\emph{equilibrium} networks, i.e.\ static ensembles with a fixed number of vertices,
+whereas preferential attachment generates \emph{non-equilibrium}, growing
+networks~\cite{dorogovtsev2003,dorogovtsev2022}. Standard references for both
+viewpoints are~\cite{newman2018,dorogovtsev2003,dorogovtsev2022}. This paper asks
+whether ER-type thresholds have an analogue in a growing network in which edges are
+also deleted.
+
+\subsubsection{Related work.}
+Three lines of work are close to ours.
+\emph{(i) Shifted (affine) preferential attachment.} With shift $\delta$ and $m$
+edges per new vertex, the degree distribution has a power-law tail with exponent
+$3+\delta/m$~\cite{vanderhofstad2016}. Dereich and M\"orters characterised the
+existence of a giant component for affine attachment rules~\cite{dereich2013}. In
+their model the out-degree is random and may be zero, which produces isolated
+vertices; their number satisfies a central limit theorem~\cite{betken2019}.
+\emph{(ii) Preferential attachment with deletion.} Dorogovtsev and Mendes first
+analysed, in mean field, the uniform removal of old links in a growing
+network~\cite{dorogovtsev2000epl,dorogovtsev2001pre}. Later work studied random
+vertex and edge deletion~\cite{cooper2004}, edge deletion with a critical rate
+above which the tail stops being a power law~\cite{deijfen2009,wu2009}, and uniform
+versus node-based edge deletion~\cite{constantino2026}. Random and preferential
+\emph{node} deletion is analysed in~\cite{budnick2025a,budnick2025b}.
+\emph{(iii) Matchings in preferential attachment.} A perfect matching exists
+asymptotically almost surely (a.a.s.) for $m\ge 1260$, whereas for $m=2$ there is
+a.a.s.\ none, even though no vertex is isolated; the exact threshold in $m$ is
+open~\cite{frieze2016}.
+
+To our knowledge, the combination of (a) a shift $c=c(n)$ that depends on the final
+size of the network, (b) edge deletion with different kernels, and (c) ER-type
+thresholds for isolated vertices and perfect matchings has not been studied; the
+closest works are~\cite{dorogovtsev2000epl,constantino2026}. This is the gap we
+address.
+
+\subsubsection{Model and hypotheses.}
+We introduce the \emph{shifted preferential attachment model with edge deletion}
+(\SPAD). At each step a new vertex joins $m$ existing vertices, each chosen with
+probability proportional to its degree plus a shift $c(n)$. Afterwards a random
+number of edges, with mean $\lambda<m$, is deleted. Each deleted edge $uv$ is
+chosen with probability proportional to $(d_u+d_v)^a$, so $a=0$ gives uniform
+deletion, $a>0$ targets edges between hubs and $a<0$ targets edges at low-degree
+vertices. Vertices that lose all their edges stay in the network as inactive users
+and, if $c>0$, can later be reactivated. The precise definition is given in
+\cref{sec:model}. We test three hypotheses:
+
+\begin{description}
+\item[H1 (isolated vertices).] For fixed $m$, deletion rate $\lambda>0$ and constant
+  $c$, a positive fraction of the vertices is isolated. A threshold can therefore
+  only appear when a parameter scales with $n$, e.g.\ $c(n)=\log n$ or $q=q(n)$. We
+  expect an ER-like transition in which the expected number of isolated vertices
+  goes from diverging to vanishing. Without deletion, a larger $c$ steepens the tail
+  (exponent $3+c/m$) and brings the kernel closer to uniform attachment.
+\item[H2 (deletion dynamics).] Hub-targeted deletion ($a>0$) truncates the tail of
+  the degree distribution more strongly than uniform deletion, which already
+  removes edges at a vertex at a rate proportional to its degree.
+  Anti-preferential deletion ($a<0$) creates more isolated vertices.
+\item[H3 (perfect matching).] In ER graphs the perfect-matching threshold coincides
+  with the disappearance of isolated vertices. In preferential attachment graphs
+  with small $m$ this fails, because many low-degree vertices hang on a few
+  hubs~\cite{frieze2016}. We conjecture that the two thresholds coincide only when
+  $c(n)$ is large enough for the attachment kernel to be close to uniform, and that
+  the matching threshold occurs strictly later for small $c$.
+\end{description}
+
+\subsubsection{Contributions.}
+\begin{itemize}
+\item A formal definition of \SPAD, which contains shifted preferential attachment
+  ($\lambda=0$), a BA-type model ($c=0$, $\lambda=0$) and, as $c\to\infty$, uniform attachment
+  as special cases.
+\item A mean-field rate equation for the degree distribution under uniform
+  deletion (\cref{sec:meanfield}, derivation in \cref{app:derivation}).
+\item An exact and reproducible simulator, together with an exact maximum matching
+  routine that scales to $n=3\cdot 10^4$ vertices, released with the paper.
+\item A simulation study of about $13{,}000$ networks that measures isolated
+  vertices, the giant component and perfect matchings as functions of $m$,
+  $c(n)$, $\lambda$ and $a$. \todo{Summarise main findings once Results are final.}
+\end{itemize}
+
+\subsubsection{Organisation.}
+\Cref{sec:results} presents the simulation results and the comparison with the
+mean-field predictions, and \cref{sec:discussion} interprets them in light of
+H1--H3. \Cref{sec:conclusions} concludes and lists open problems.
+\Cref{sec:methodology} describes the model, the observables, the simulator and the
+experimental design in detail, and \cref{app:derivation} contains the full
+mean-field derivation.
+% NOTE: update this paragraph if the order of the sections in main.tex changes.

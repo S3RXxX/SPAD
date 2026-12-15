@@ -47,6 +47,8 @@ spad/
 tests/test_spad.py   25 tests (all passing when last run)
 examples/quickstart.py   usage examples (NOT executed by the assistant)
 scripts/run_overnight.py   big resumable experiment runner (NOT executed by the assistant; only a --dry-run)
+scripts/check_meanfield.py numerical checks of the appendix formulas + comparison with results/ (fast, no simulation)
+report/          LaTeX report (LNCS), one folder per section; build with latexmk -pdf main.tex
 plotting/
   data.py         load runs.jsonl / runs.csv, derived quantities, aggregation (mean +- s.e.m. over replicates)
   figures.py      all figure functions, grouped: isolated, giant, matching, degree, diagnostics
@@ -79,7 +81,8 @@ Not done / next steps:
 - [x] Overnight experiments completed and summarized: first sweep (`night04_12`, 7200 runs, 5.72 h) and shift-scaling/larger-m sweep (`night_06_12`, 6000 runs, 8.37 h). Both logged zero errors and zero matching timeouts. See [`experiment_interpretations/`](experiment_interpretations/README.md) for per-run interpretations and source links.
 - [x] Plotting code `plotting/` (13 figure types). Tested only on random placeholder rows with the same schema (deleted afterwards); **never run on real results** — the first real run may reveal layout problems (e.g. ranges, legends); fix them here.
 - [x] User runs `--preset smoke` first, then the long run; record timings, failures and results here.
-- [ ] Mean-field rate equations and limiting degree distribution (see §6); compare with simulated degree histograms.
+- [x] Mean-field rate equations and limiting degree distribution for a = 0 (see §6, report appendix); isolated fraction compared with simulations.
+- [ ] Compare the predicted tail exponent with simulated degree CCDFs; mean-field closure for a != 0.
 - [ ] Isolated-vertex threshold: choose the scaling of `q(n)` and/or `c(n)`; plot expected number of isolated vertices vs the parameter for several `n` (finite-size scaling).
 - [ ] Giant-component threshold; compare with the configuration-model null model (Molloy–Reed on the simulated degree sequence).
 - [ ] Perfect-matching threshold vs the isolated-vertex threshold (H3).
@@ -88,7 +91,18 @@ Not done / next steps:
 - [ ] Time-series callbacks (use `SPADModel.run(callback=..., every=...)`) if dynamics are needed.
 - [x] Open question for the supervisor: confirm the model details of §2 (clique start, distinct targets by successive sampling, deletion after growth in the same step).
 
-## 6. Theory notes *(derived by the assistant; unverified, check before use)*
+## 6. Theory notes
+
+**Verified (a = 0), written up in `report/appendix/derivation.tex`, checked by `python scripts/check_meanfield.py`:**
+- Rate equation below is correct at mean-field level (derivation in the appendix). Notation: `alpha = m/A`, `beta = lam/(m-lam)`, `A = 2(m-lam)+c`.
+- `p_0 > 0` for every `lam > 0` and every `c` (including `c -> inf`): a shift alone cannot remove isolated vertices.
+- Closed form for `p_0` via 2F1 (two regimes `alpha >< beta`) and via 1F1 for `c -> inf`; matches the truncated recurrence to 1e-15.
+- Tail: power law with `gamma = 1 + 1/(alpha-beta)` iff `m(m-lam) > lam*A` (i.e. `m(1-f)(1-2f) > f c`, `f = lam/m`); exponential `(alpha/beta)^k k^(c-1-1/(beta-alpha))` otherwise; stretched exponential at equality. `gamma > 3 + c/m` whenever `lam > 0`.
+- Small `lam`: `p_0 ~ K_{m,c} lam^m`; heuristic isolated-vertex threshold at `lam(n) ~ n^(-1/m)` for any shift (first-moment, unproven; needs a dedicated sweep).
+- Mean-field `p_0` matches the simulated isolated fraction (a = 0) of both overnight sweeps: max |diff| 0.004 over 130 configurations at n = 30,000, median 0.6 s.e.m. This explains why the five large shifts of `night_06_12` look alike (all near the `c -> inf` limit).
+- Not done: `a != 0` (equation does not close; needs a neighbour-degree closure), comparison of `gamma` with simulated CCDFs.
+
+**Original notes (kept for reference):**
 
 - Mean-field rate equation for `a=0`, with `p_k` the limiting fraction of vertices of degree `k`, `A = 2(m−lam) + c`:
   `p_k = (m/A)[(k−1+c)p_{k−1} − (k+c)p_k] + (lam/(m−lam))[(k+1)p_{k+1} − k p_k] + 1{k=m}`.
@@ -142,6 +156,7 @@ print(compute_metrics(g).to_dict())
 
 ## 9. Changelog
 
+- v0.7.0: added `report/` (LaTeX, LNCS) with introduction, methodology and mean-field appendix; added `scripts/check_meanfield.py`; theory notes in §6 verified for a = 0.
 - v0.6.0: added two alternative Molloy–Reed scatter encodings: color by `m` or by deletion intensity `λ/m`, with panels for deletion exponent `a`.
 - v0.5.0: added written interpretations and provenance notes for the two completed overnight experiments under `experiment_interpretations/`; recorded their completion and outputs here.
 - v0.4.0: added `PowerLogShift` and runner specs for `n log n`, `n^2 log n`, and `n/log n` for the follow-up scaling sweep.

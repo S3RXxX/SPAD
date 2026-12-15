@@ -1,0 +1,81 @@
+% =====================================================================
+%  SPAD final report -- Springer LNCS format
+%  Build:  latexmk -pdf main.tex      (from the report/ folder)
+% =====================================================================
+\documentclass[runningheads]{llncs}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+% Figures produced by plotting/plot_results.py live in ../figures/<run>/
+\graphicspath{{../figures/}}
+
+% ---------------------------------------------------------------------
+% Notation shared by all sections (edit here, not in the sections)
+% ---------------------------------------------------------------------
+\newcommand{\SPAD}{\textsc{spad}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\Poi}{\operatorname{Poi}}
+\newcommand{\niso}{N_0}          % number of isolated vertices
+\newcommand{\defic}{\mathcal{D}} % matching deficiency n - 2|M|
+
+% Draft notes; set \drafttrue -> \draftfalse to hide them in the final version
+\newif\ifdraft \drafttrue
+\newcommand{\todo}[1]{\ifdraft{\color{red}\textbf{[TODO: #1]}}\fi}
+
+\begin{document}
+
+\title{Phase Transitions and Isolated Vertices in Dynamic Social Networks:
+A Shifted Preferential Attachment Model with Edge Deletion}
+\titlerunning{Shifted Preferential Attachment with Edge Deletion}
+
+\author{Sergi Guimer\`a Roig}
+\authorrunning{S. Guimer\`a Roig}
+\institute{Universitat Polit\`ecnica de Catalunya (UPC)\\
+\email{sergi.guimera@estudiantat.upc.edu}}
+
+\maketitle
+
+\begin{abstract}
+\todo{Write last, once results and discussion are fixed.}
+\keywords{Preferential attachment \and Edge deletion \and Isolated vertices
+\and Perfect matching \and Phase transitions}
+\end{abstract}
+
+% Table of contents (sections and subsections). LNCS papers normally have none:
+% comment these lines out if the final submission must follow the LNCS template strictly.
+\setcounter{tocdepth}{2}
+\makeatletter % llncs lists the paper title and author in the ToC; drop them
+\renewcommand*\l@title[2]{}
+\renewcommand*\l@author[2]{}
+\makeatother
+\tableofcontents
+\newpage
+
+% ---------------------------------------------------------------------
+% Section order. The teacher wants Methodology after Results and
+% Discussion; reorder these lines freely -- sections use \cref labels,
+% so cross-references follow automatically.
+% ---------------------------------------------------------------------
+\input{introduction/introduction}
+\input{results/results}
+\input{discussion/discussion}
+\input{conclusions/conclusions}
+\input{methodology/methodology}
+
+\bibliographystyle{splncs04}
+\bibliography{references}
+
+% Appendices (full mathematical derivations)
+\appendix
+\input{appendix/derivation}
+
+\end{document}

@@ -1,0 +1,201 @@
+\section{Methodology}
+\label{sec:methodology}
+
+This section defines the \SPAD\ model (\cref{sec:model}), the observables
+(\cref{sec:observables}), the mean-field approach (\cref{sec:meanfield}), the
+simulation algorithms (\cref{sec:simulation}) and the experimental design
+(\cref{sec:design}).
+
+% ---------------------------------------------------------------------
+\subsection{The SPAD model}
+\label{sec:model}
+
+\paragraph{Parameters.}
+The model has a target size $n$; a number of edges per new vertex $m\ge 1$; a shift
+$c=c(n)\ge 0$; a deletion probability $q\in[0,1]$ and a maximum number of
+deletions per step $r\in\mathbb{N}$, with $\lambda:=rq<m$; and a deletion exponent
+$a\in\mathbb{R}$. All parameters are fixed during a run. The shift may depend on
+the \emph{final} size $n$ (for instance $c(n)=\log n$), but it does not change
+while the network grows.
+
+\paragraph{Dynamics.}
+Let $G_t$ be the graph after step $t$ and $d_u$ the current degree of vertex $u$.
+The process starts with a clique on the $m+1$ vertices $\{0,\dots,m\}$. At every
+step $t=m+2,\dots,n$:
+\begin{enumerate}
+\item \emph{Growth.} A new vertex $t$ is added and joined to $m$ \emph{distinct}
+  existing vertices. The targets are drawn one after another without replacement;
+  each draw picks a vertex $u$ not yet chosen with probability proportional to
+  $d_u+c$, where the degrees are those of $G_{t-1}$.
+\item \emph{Deletion.} A number $D_t\sim\Bin(r,q)$ is drawn and $D_t$ edges are
+  removed one after another. Each removal picks an edge $uv$ among the current
+  edges with probability proportional to $(d_u+d_v)^a$, using the degrees after the
+  previous removals. If fewer than $D_t$ edges exist, all of them are removed.
+\end{enumerate}
+The expected number of deletions per step is $\E[D_t]=\lambda$, so the number of
+edges grows by $m-\lambda$ per step on average.
+
+\paragraph{Special cases.}
+The exponent $a$ selects the deletion kernel: $a=0$ is uniform edge deletion, $a>0$
+favours edges between high-degree vertices (hub-targeted deletion) and $a<0$
+favours edges at low-degree vertices (anti-preferential deletion). With $r=1$ at
+most one edge is deleted per step; $r=m$ allows as many deletions as insertions;
+and $r\to\infty$ with $rq=\lambda$ fixed gives $\Poi(\lambda)$ deletions per step.
+Setting $q=0$ recovers shifted preferential attachment~\cite{vanderhofstad2016},
+$q=0$, $c=0$ a BA-type model~\cite{barabasi1999}, and $c\to\infty$ uniform
+attachment.
+
+\paragraph{Isolated vertices.}
+A vertex that loses all its edges stays in the graph as an inactive user. If $c>0$
+it keeps attachment weight $c$ and can receive new edges later; if $c=0$ it stays
+isolated forever. When $c=0$ and fewer than $m$ vertices have positive degree
+(possible only under very heavy deletion), the new vertex joins all of them and
+completes its $m$ targets uniformly among the remaining vertices. This rule is a
+modelling choice needed to keep the process well defined.
+
+% ---------------------------------------------------------------------
+\subsection{Observables}
+\label{sec:observables}
+
+For each final graph $G_n$ we record the following quantities.
+\begin{itemize}
+\item \emph{Degrees:} the degree histogram, mean degree $\langle k\rangle$,
+  second moment $\langle k^2\rangle$ and maximum degree $k_{\max}$.
+\item \emph{Isolated vertices:} their number $\niso$ and fraction $\niso/n$
+  (H1, H2).
+\item \emph{Components:} the size of the largest component as a fraction of $n$
+  (the \emph{giant fraction}), the second largest component and the number of
+  non-trivial components (size at least two).
+\item \emph{Molloy--Reed ratio} $\kappa=\langle k^2\rangle/\langle k\rangle$. For a
+  configuration model with the same degree sequence a giant component exists iff
+  $\kappa>2$~\cite{molloy1995}. \SPAD\ graphs are not configuration models, so we
+  use $\kappa$ only as a null-model heuristic and compare it with the observed giant
+  fraction.
+\item \emph{Matchings:} the size $|M|$ of a maximum matching, the
+  \emph{deficiency} $\defic=n-2|M|$ (the number of unmatched vertices) and whether a
+  perfect matching exists ($n$ even and $\defic=0$). Every isolated vertex is
+  unmatched, so $\defic\ge\niso$. The \emph{excess deficiency}
+  $(\defic-\niso)/n$ measures obstructions to a perfect matching other than
+  isolated vertices, which is the quantity relevant for H3.
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\subsection{Mean-field analysis}
+\label{sec:meanfield}
+
+We describe the degree distribution with rate equations in the mean-field
+approximation~\cite{dorogovtsev2000epl,dorogovtsev2001pre,newman2018}. Let $N_k(t)$
+be the expected number of vertices of degree $k$ after step $t$. For large $t$ we
+take $N(t)\approx t$ vertices and $E(t)\approx(m-\lambda)t$ edges, so the total
+attachment weight is $\sum_u(d_u+c)=2E+cN\approx At$ with
+\[
+  A = 2(m-\lambda)+c .
+\]
+We neglect corrections of order $1/t$: the effect of sampling targets without
+replacement, and the possibility that an edge of the new vertex is deleted in the
+same step. For uniform deletion ($a=0$) a vertex of degree $k$ gains an edge at
+rate $m(k+c)/(At)$ and loses one at rate $\lambda k/((m-\lambda)t)$. Assuming a
+stationary distribution $N_k(t)\approx p_k t$ gives
+\begin{equation}
+\begin{split}
+  p_k &= \frac{m}{A}\bigl[(k-1+c)p_{k-1}-(k+c)p_k\bigr]
+      + \frac{\lambda}{m-\lambda}\bigl[(k+1)p_{k+1}-k p_k\bigr]\\
+      &\quad + \mathbf{1}\{k=m\},
+  \qquad k\ge 0,
+\end{split}
+  \label{eq:rate}
+\end{equation}
+with $p_{-1}=0$. For $\lambda=0$ (no deletion), \eqref{eq:rate} reproduces the known
+tail exponent $3+c/m$ of shifted preferential attachment~\cite{vanderhofstad2016}.
+The fraction of isolated vertices predicted by \eqref{eq:rate} is $p_0$, the
+quantity behind H1. \Cref{app:derivation} solves \eqref{eq:rate}. It gives a
+closed form for $p_0$ (\cref{eq:p0-pl,eq:p0-exp}), shows that $p_0>0$ for every
+$\lambda>0$ and every $c$ (\cref{prop:p0positive}), and shows that the tail is a
+power law with exponent $\gamma>3+c/m$ if $m(m-\lambda)>\lambda A$ and exponential
+otherwise (\cref{prop:tail,prop:steeper}). For $a\neq0$ the rate equation does not
+close on the degree distribution alone (\cref{app:nonuniform}).
+\todo{Keep here only the formulas that are compared with simulations in the Results.}
+
+% ---------------------------------------------------------------------
+\subsection{Simulation}
+\label{sec:simulation}
+
+The simulator is written in Python (NumPy and NetworkX). The graph is stored as
+adjacency sets together with an edge list that supports drawing a uniform edge and
+removing an edge in $O(1)$ time. The degree histogram, the maximum degree and the
+number of isolated vertices are updated incrementally.
+
+\paragraph{Exact attachment sampling.}
+One draw with probability proportional to $d_u+c$ is generated as a mixture: with
+probability $cN/(cN+2E)$ we pick a uniform vertex, and otherwise an endpoint of a
+uniform edge (which is a vertex chosen proportionally to its degree). Draws that
+repeat an already chosen target are rejected and repeated, which gives exactly the
+successive sampling without replacement of \cref{sec:model}.
+
+\paragraph{Exact deletion sampling.}
+For $a=0$ we remove a uniform edge. For $a\neq 0$ we use rejection sampling: a
+uniform edge $uv$ is accepted with probability $(s/s_{\mathrm{ref}})^a$, where
+$s=d_u+d_v$. We take $s_{\mathrm{ref}}=2k_{\max}$ for $a>0$ and
+$s_{\mathrm{ref}}=2$ for $a<0$; since every edge satisfies $2\le s\le 2k_{\max}$,
+the acceptance probability is at most one in both cases. If either rejection
+sampler needs too many attempts, it falls back to an exact computation over all
+vertices ($O(N)$) or edges ($O(E)$). The number of fallbacks is recorded for every
+run. \todo{Report the fallback counts of the sweeps.}
+
+\paragraph{Maximum matching.}
+Maximum cardinality matchings are computed exactly. Isolated vertices are removed
+first. Then we apply the leaf rule: if $v$ has degree one and neighbour $u$, some
+maximum matching contains $uv$, so we match $u$ with $v$, delete both and repeat
+until no leaf remains. Edmonds' blossom
+algorithm~\cite{edmonds1965}, as implemented in NetworkX, is then run on each
+connected component of the remaining graph. The unit tests check that this
+procedure returns matchings of the same size as plain NetworkX on random graphs and
+small \SPAD\ graphs. The other unit tests check the consistency of the graph data
+structure and compare both samplers with the exact probabilities.
+
+% ---------------------------------------------------------------------
+\subsection{Experimental design}
+\label{sec:design}
+
+The deletion rate is set as a fraction of $m$, $\lambda=f\,m$ with $f\in[0,1)$. We
+use the smallest admissible $r$, namely $r=\max(1,\lceil\lambda\rceil)$, and
+$q=\lambda/r$. Two parameter sweeps were run (\cref{tab:sweeps}). The first one
+explores small shifts, from BA-type attachment ($c=0$) to logarithmic shifts. The
+second one uses shifts that grow polynomially with $n$, together with larger $m$.
+Every configuration was simulated independently several times (replicates), each
+with its own seed.
+
+\begin{table}[t]
+\centering
+\caption{Parameter grids of the two simulation sweeps. Each sweep uses the full
+Cartesian product of the listed values.}
+\label{tab:sweeps}
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & Sweep 1 & Sweep 2 \\
+\midrule
+$n$          & $10^3,\ 3\cdot10^3,\ 10^4,\ 3\cdot10^4$ & same \\
+$m$          & $2, 3$ & $2, 3, 4, 6$ \\
+$c(n)$       & $0,\ 1,\ 5,\ \log n,\ 2\log n$
+             & $\sqrt n,\ n/\log n,\ n,\ n\log n,\ n^2$ \\
+$f=\lambda/m$ & $0, 0.1, 0.25, 0.5, 0.75, 0.9$ & $0, 0.25, 0.5, 0.75, 0.9$ \\
+$a$          & $-1, 0, 1$ & $-1, 0, 1$ \\
+Replicates   & 10 & 5 \\
+Runs         & 7{,}200 & 6{,}000 \\
+Wall time    & 5.7\,h & 8.4\,h \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\todo{Add the threshold-specific sweeps (finite-size scaling in $q(n)$ and/or $c(n)$),
+the baselines (ER, uniform attachment, BA) and the SNAP comparison when they are
+run.}
+
+\paragraph{Statistics and reproducibility.}
+For each configuration we report the mean over replicates with error bars equal to
+the standard error of the mean. Perfect-matching probabilities are estimated as the
+fraction of replicates that have a perfect matching. All runs of both sweeps
+finished without errors and without matching timeouts. Each run uses a seed derived
+deterministically from the sweep seed and the run identifier, so the same seed
+always produces the same graph. Code, raw results and plotting scripts are
+available in the project repository. \todo{Add repository URL.}
