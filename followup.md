@@ -55,6 +55,8 @@ plotting/
   plot_results.py CLI: python plotting/plot_results.py --results results/<run> -> figures/<run>/
 figures/          OUTPUT folder for the plots (one subfolder per experiment; regenerate freely)
 experiment_interpretations/  written interpretation and provenance notes for completed overnight sweeps
+                  (+ review_2026-12-18.md: check of all results and new findings)
+presentations/    talks, one subfolder per talk (Beamer source, figure script, PDF, speaker notes)
 ```
 
 Metrics available in `GraphMetrics`: `n_vertices, n_edges, mean_degree, max_degree, min_degree, second_moment (<k^2>), molloy_reed_ratio (<k^2>/<k>), n_isolated, frac_isolated, n_leaves, n_components, largest_component, second_largest_component, smallest_component, smallest_nontrivial_component, giant_fraction, matching_size, matching_deficiency, has_perfect_matching, matching_kernel_vertices`. Degree distribution: `degree_distribution(graph)`.
@@ -82,10 +84,11 @@ Not done / next steps:
 - [x] Plotting code `plotting/` (13 figure types). Tested only on random placeholder rows with the same schema (deleted afterwards); **never run on real results** — the first real run may reveal layout problems (e.g. ranges, legends); fix them here.
 - [x] User runs `--preset smoke` first, then the long run; record timings, failures and results here.
 - [x] Mean-field rate equations and limiting degree distribution for a = 0 (see §6, report appendix); isolated fraction compared with simulations.
-- [ ] Compare the predicted tail exponent with simulated degree CCDFs; mean-field closure for a != 0.
+- [x] Simulated degree CCDFs vs mean-field CCDF (m=2, c=0, a=0, n=30k): visual agreement in all regimes, no fit (see review_2026-12-18.md). Still to do: quantitative tail-exponent fit; mean-field closure for a != 0.
 - [ ] Isolated-vertex threshold: choose the scaling of `q(n)` and/or `c(n)`; plot expected number of isolated vertices vs the parameter for several `n` (finite-size scaling).
 - [ ] Giant-component threshold; compare with the configuration-model null model (Molloy–Reed on the simulated degree sequence).
-- [ ] Perfect-matching threshold vs the isolated-vertex threshold (H3).
+- [ ] Perfect-matching threshold vs the isolated-vertex threshold (H3). Empirical at lam=0: m=2 needs c ~ 2 log n, m=3 has a PM for every c >= 1 but not for c = 0 (review_2026-12-18.md; double-check m=3, c=0).
+- [ ] Condensation under a=-1, c=0 (one vertex holds ~89% of edges at n=30k, m=2, lam/m=0.75): characterise (max degree Theta(n)?).
 - [ ] Ablations and baselines (ER, uniform attachment, BA) — BA/uniform attachment are SPAD with `c=0` / large `c`, `q=0`; ER needs a separate generator.
 - [ ] SNAP comparison (choose dataset; KS distance on degree distributions; report clustering mismatch honestly).
 - [ ] Time-series callbacks (use `SPADModel.run(callback=..., every=...)`) if dynamics are needed.
@@ -156,6 +159,7 @@ print(compute_metrics(g).to_dict())
 
 ## 9. Changelog
 
+- v0.8.0: review of all current results (`experiment_interpretations/review_2026-12-18.md`); `presentations/2026-12_math_seminar/` (Beamer deck for a 5-10 min talk, figure script, speaker notes); added matplotlib, pandas, scipy, mpmath to requirements.
 - v0.7.0: added `report/` (LaTeX, LNCS) with introduction, methodology and mean-field appendix; added `scripts/check_meanfield.py`; theory notes in §6 verified for a = 0.
 - v0.6.0: added two alternative Molloy–Reed scatter encodings: color by `m` or by deletion intensity `λ/m`, with panels for deletion exponent `a`.
 - v0.5.0: added written interpretations and provenance notes for the two completed overnight experiments under `experiment_interpretations/`; recorded their completion and outputs here.
