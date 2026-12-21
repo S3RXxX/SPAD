@@ -93,7 +93,7 @@ Not done / next steps:
 - [ ] Ablations and baselines (ER, uniform attachment, BA) — BA/uniform attachment are SPAD with `c=0` / large `c`, `q=0`; ER needs a separate generator.
 - [ ] SNAP comparison (choose dataset; KS distance on degree distributions; report clustering mismatch honestly).
 - [ ] Time-series callbacks (use `SPADModel.run(callback=..., every=...)`) if dynamics are needed.
-- [ ] Appendix `app:deepgen` (SPAD vs deep generative models, incl. transformers): draft written: states that deep generative models are out of scope and experiments are future work; outlines the families and their differences from SPAD (comparison table, why learned generators cannot test thresholds); last subsection = future work (benchmark idea, not to be run). To do: optionally one pointer sentence in the discussion, compile check (LaTeX not installed in the assistant's container). Not in the talks or the main results (rule 5).
+- [ ] Appendix `app:deepgen` (SPAD vs deep generative models, incl. transformers): draft written: states that deep generative models are out of scope and experiments are future work; outlines the families and their differences from SPAD (comparison table, why learned generators cannot test thresholds); last subsection = future work (benchmark idea, not to be run). Pointer sentence added at the end of `report/discussion/discussion.tex`. To do: compile check (LaTeX not installed in the assistant's container). Not in the talks or the main results (rule 5).
 - [x] Open question for the supervisor: confirm the model details of §2 (clique start, distinct targets by successive sampling, deletion after growth in the same step).
 
 ## 6. Theory notes
