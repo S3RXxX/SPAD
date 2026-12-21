@@ -6,4 +6,4 @@ compiled PDF, and speaker notes.
 
 | Folder | Audience | Length | Content |
 |---|---|---|---|
-| [`2026-12_math_seminar/`](2026-12_math_seminar/) | mathematicians | 5–10 min | model, mean-field results, simulations, open questions |
+| [`2026-12_math_seminar/`](2026-12_math_seminar/) | mathematicians (informal, pre-Christmas) | 5–6 min | model, mean-field results, simulations |
