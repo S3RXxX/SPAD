@@ -60,6 +60,8 @@ could never happen."
 **8. Where does the matching fail? (45 s).**
 "Each dot is a network: isolated vertices against unmatched vertices. On the diagonal, only the
 isolated vertices are unmatched, like in ER. With a large shift we get a band just above it.
+The perfect matchings are the dots at (0, 0), where the arrow points: that's where the no-deletion,
+large-shift runs from the previous slide are.
 [click] Small shifts mostly fall in the same band, some even closer to the diagonal, depending on
 m, λ and a. But they add two new regions: on the left, hubs blocking the matching even without
 isolated vertices; at the top, anti-preferential deletion builds one giant star and almost nobody

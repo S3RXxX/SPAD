@@ -191,6 +191,9 @@ def fig_regions():
             ax.plot(x.frac_isolated, x.u, "o", ms=4.5, color=colors[i], alpha=0.55, mec="none", label=lab)
         ax.annotate("close to the diagonal:\nisolated vertices + a few more", (0.45, 0.48), xytext=(0.6, 0.31),
                     fontsize=11, color=TXT, arrowprops=dict(arrowstyle="-", color=TXT2, lw=1))
+        ax.annotate("perfect matchings: (0, 0)", (0.0, 0.0),
+                    xytext=(0.15, 0.035), fontsize=10.5, color=TXT,
+                    arrowprops=dict(arrowstyle="-|>", color=TXT, lw=1.2, shrinkB=2))
         if step == 2:
             ax.annotate("hubs block the matching\n(little deletion, small $c$)", (0.005, 0.17),
                         xytext=(0.02, 0.63), fontsize=11, color=TXT,
