@@ -1,0 +1,113 @@
+% =====================================================================
+%  Appendix: SPAD vs deep generative models for graphs
+%  Scope: a SHORT side note. It is not part of the main results, the
+%  discussion, the conclusions or any presentation (see followup.md).
+%  Do not cite it from the main text except, at most, one pointer
+%  sentence in the discussion.
+% =====================================================================
+\section{Comparison with Deep Generative Models of Graphs}
+\label{app:deepgen}
+
+\SPAD{} is a \emph{mechanistic} random-graph model: it states how a network grows
+and loses edges, and it has a few interpretable parameters ($m$, $c$, $q$, $r$,
+$a$). A separate line of work in machine learning builds \emph{learned} graph
+generators: a neural network is fitted to a dataset of graphs and then samples new
+graphs that resemble them. This appendix places \SPAD{} relative to that work. It
+reports no experiments.
+
+\subsection{Main families}
+\label{app:deepgen:families}
+
+\paragraph{Autoregressive models.}
+GraphRNN~\cite{you2018graphrnn} writes a graph as a sequence of node and edge
+additions under a node ordering and models that sequence with recurrent neural
+networks. Graph generation then becomes sequence generation.
+
+\paragraph{Random-walk models.}
+NetGAN~\cite{bojchevski2018netgan} trains a generative adversarial network on
+random walks over a single large graph and assembles a new graph from the walks
+it generates.
+
+\paragraph{Diffusion models.}
+DiGress~\cite{vignac2023digress} corrupts a graph with discrete noise (adding and
+removing edges, changing node and edge categories) and trains a graph transformer
+to reverse that process. Its cost is quadratic in the number of nodes.
+
+\paragraph{Transformers on token sequences.}
+Recent work goes back to the autoregressive approach, this time with transformers
+of the kind used in language modelling. G2PT~\cite{chen2025g2pt} writes a graph as
+a sequence of node and edge tokens and trains a decoder-only transformer by
+next-token prediction. AutoGraph~\cite{chen2025autograph} flattens a graph into a
+token sequence with a reversible procedure based on segmented Eulerian trails.
+Every prefix of that sequence is an induced subgraph, and the sequence length
+grows linearly with the number of edges, so the method scales to large sparse
+graphs.
+
+\subsection{What each approach is for}
+\label{app:deepgen:compare}
+
+\begin{table}[t]
+\centering
+\caption{\SPAD{} compared with learned graph generators (qualitative).}
+\label{tab:deepgen}
+\begin{tabular}{@{}p{0.24\linewidth}p{0.34\linewidth}p{0.34\linewidth}@{}}
+\toprule
+ & \SPAD{} (mechanistic) & Learned generators \\
+\midrule
+Input & a few parameters & a training set of graphs \\
+Parameters & 5--6, each with a meaning & millions of network weights \\
+Size $n$ & any $n$; the limit $n\to\infty$ is the object of study &
+  usually the sizes in the training data \\
+Time & growth and deletion are real time steps &
+  the generation order is a modelling device, not time \\
+Theory & rate equations, thresholds (\cref{app:derivation}) &
+  none for the properties of the generated graphs \\
+Goal & explain which mechanism causes a property &
+  reproduce the statistics of a given dataset \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{tab:deepgen} summarises the differences. Three points matter for this
+project.
+
+\begin{enumerate}
+\item \emph{Thresholds are statements about $n\to\infty$.} Our hypotheses
+  H1--H3 concern how the probability of an event (no isolated vertices, a perfect
+  matching) changes as $n$ grows with a parameter such as $c(n)$ or $q(n)$. A
+  learned generator models a distribution over graphs of the sizes it was trained
+  on. Nothing in its training controls how it behaves at larger $n$, so it cannot
+  replace \SPAD{} for finite-size scaling.
+\item \emph{Mechanism.} The parameters of \SPAD{} can be turned on and off (shift
+  only, deletion only, both), which is how the ablations attribute an effect to a
+  cause. A trained network does not separate attachment from deletion, so the
+  same kind of question cannot be asked of it.
+\item \emph{Sequences.} Autoregressive transformers and \SPAD{} both build a
+  graph one step at a time. In \SPAD{} the steps are the dynamics (a vertex
+  arrives, then $D_t$ edges are removed). In G2PT or AutoGraph the token order is
+  chosen to make learning easy, and edges are never removed. The likelihood that
+  such a model assigns to a sequence therefore has no direct interpretation in
+  terms of attachment or deletion rates.
+\end{enumerate}
+
+Learned generators are evaluated mostly by the maximum mean discrepancy (MMD)
+between graph statistics of generated and test graphs (degree distribution,
+clustering, orbit counts)~\cite{you2018graphrnn}. O'Bray et
+al.~\cite{obray2022evaluation} show that the outcome of such comparisons depends
+strongly on the choice of kernel and its parameters. The quantities we study
+(the number of isolated vertices, the matching deficiency, the size of the giant
+component) are not among the usual statistics.
+
+\subsection{A possible experiment (not carried out)}
+\label{app:deepgen:experiment}
+
+\SPAD{} could serve as a benchmark for learned generators: train one model (for
+example AutoGraph, which scales linearly in the number of edges) on \SPAD{}
+samples at a fixed $n$ and a fixed parameter setting, then compare generated and
+simulated graphs on the fraction of isolated vertices, the matching deficiency and
+the degree CCDF. A further test would train at one size and check whether the
+model still reproduces these quantities at a larger size, which would show whether
+it learned the mechanism or only the training graphs. We have not run this
+experiment and make no prediction about its outcome.
+\todo{Decide whether to keep this subsection or drop it; the experiment is out of
+scope for the course project.}

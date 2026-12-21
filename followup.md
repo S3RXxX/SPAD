@@ -5,6 +5,7 @@
 > 2. **Do not run experiments, benchmarks or long simulations yourself.** The user runs them. Running the unit tests (`pytest -q`) is fine.
 > 3. Do not invent literature results. Anything marked *(unverified)* below must be checked before it goes into the paper.
 > 4. Keep the code modular; every new metric goes in `spad/metrics.py` (or a new module) with a test in `tests/`.
+5. **Deep generative models appendix** (`report/appendix/deep_generative.tex`, `\label{app:deepgen}`): a *small* side appendix comparing SPAD with learned graph generators (GraphRNN, NetGAN, DiGress, transformer-based G2PT and AutoGraph). Keep it **out of the presentations and out of the main results** (results, discussion, conclusions, abstract, figures). At most one pointer sentence from the discussion. It reports no experiments; the proposed benchmark experiment in it is optional and not to be run by the assistant.
 
 ## 1. Project
 
@@ -92,6 +93,7 @@ Not done / next steps:
 - [ ] Ablations and baselines (ER, uniform attachment, BA) — BA/uniform attachment are SPAD with `c=0` / large `c`, `q=0`; ER needs a separate generator.
 - [ ] SNAP comparison (choose dataset; KS distance on degree distributions; report clustering mismatch honestly).
 - [ ] Time-series callbacks (use `SPADModel.run(callback=..., every=...)`) if dynamics are needed.
+- [ ] Appendix `app:deepgen` (SPAD vs deep generative models, incl. transformers): first draft written (families, comparison table, why learned generators cannot test thresholds, optional benchmark experiment not run). To do: decide whether to keep §C.3 (proposed experiment), optionally one pointer sentence in the discussion, compile check (LaTeX not installed in the assistant's container). Not in the talks or the main results (rule 5).
 - [x] Open question for the supervisor: confirm the model details of §2 (clique start, distinct targets by successive sampling, deletion after growth in the same step).
 
 ## 6. Theory notes
@@ -121,6 +123,8 @@ Not done / next steps:
 - Matchings in PA: perfect matching a.a.s. for `m ≥ 1260`, none a.a.s. for `m = 2` although no vertex is isolated; threshold open (Frieze, Pérez-Giménez, Prałat, Reiniger, arXiv:1610.07988). So H3 cannot assume "min degree ≥ 1 ⇒ perfect matching".
 - Molloy–Reed is a theorem for random graphs with a given degree sequence under regularity conditions (asymptotic, `n→∞`; Janson–Luczak weaken the conditions). For SPAD it is only a heuristic; use it via a configuration-model null model.
 - Books recommended by the supervisor: Newman, *Networks* (2nd ed., 2018: Ch. 11 random graphs, 12 configuration model, 13 network formation, 15 percolation); Dorogovtsev & Mendes, *Evolution of Networks* (2003) and *The Nature of Complex Networks* (2022) (equilibrium vs non-equilibrium networks; ER and configuration model are "equilibrium"). Chapter pointers come from tables of contents only; contents not checked.
+
+- Deep generative models of graphs (only for appendix `app:deepgen`; bibliographic data checked against arXiv/proceedings pages on 2026-12-21, content checked only from abstracts): GraphRNN (You et al., ICML 2018: autoregressive RNN over node/edge additions; introduced MMD evaluation on degree/clustering/orbit statistics); NetGAN (Bojchevski et al., ICML 2018: GAN on random walks); DiGress (Vignac et al., ICLR 2023: discrete diffusion + graph transformer, cost O(n^2)); G2PT (Chen et al., ICML 2025, arXiv:2501.01073: decoder-only transformer, graphs as node/edge token sequences); AutoGraph (Chen, Krimmel, Borgwardt, NeurIPS 2025, arXiv:2502.02216: segmented Eulerian trails, prefixes = induced subgraphs, linear in #edges); O'Bray et al. (ICLR 2022): MMD comparisons depend strongly on kernel choice. Not to be confused: GraphGPT (Zhao et al., arXiv:2401.00529).
 
 ## 8. How to run
 
@@ -158,6 +162,8 @@ print(compute_metrics(g).to_dict())
 ```
 
 ## 9. Changelog
+
+- v0.9.0: added appendix `report/appendix/deep_generative.tex` (SPAD vs deep generative graph models, incl. transformers) with 6 new references; rule 5 keeps it out of the talks and main results.
 
 - v0.8.0: review of all current results (`experiment_interpretations/review_2026-12-18.md`); `presentations/2026-12_math_seminar/` (Beamer deck for a 5-10 min talk, figure script, speaker notes); added matplotlib, pandas, scipy, mpmath to requirements.
 - v0.7.0: added `report/` (LaTeX, LNCS) with introduction, methodology and mean-field appendix; added `scripts/check_meanfield.py`; theory notes in §6 verified for a = 0.
