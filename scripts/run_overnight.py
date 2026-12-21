@@ -152,6 +152,7 @@ def run_task(job: dict) -> dict:
             "c_spec": job["c_spec"], "c": params.shift, "lam_frac": job["lam_frac"], "lam": params.lam,
             "q": params.q, "r": params.r, "a": params.a, "seed": params.seed,
         }
+        row.update(job.get("extra", {}))  # e.g. labels of scripts/run_thresholds.py
         row.update(met.to_dict())
         row.update({f"run_{k}": v for k, v in result.stats.to_dict().items()})
         row.update(
@@ -167,7 +168,8 @@ def run_task(job: dict) -> dict:
                 if use_alarm:
                     signal.signal(signal.SIGALRM, _on_alarm)
                     signal.setitimer(signal.ITIMER_REAL, job["matching_timeout"])
-                res = maximum_matching(result.graph, reduce_leaves=job["reduce_leaves"])
+                res = maximum_matching(result.graph, reduce_leaves=job["reduce_leaves"],
+                                       method=job.get("matching_method", "networkx"))
                 row.update(
                     matching_size=res.size,
                     matching_deficiency=params.n - 2 * res.size,
@@ -279,6 +281,72 @@ def finalize(out: Path, log: logging.Logger) -> None:
     log.info("wrote %s (%d runs) and %s", out / "runs.csv", len(rows), out / "summary.csv")
 
 
+# ====================================================================== execution
+def run_jobs(jobs: list, n_done: int, out: Path, log: logging.Logger, workers: int, max_hours: float = 0.0):
+    """Run ``jobs`` in parallel, appending rows to ``out/runs.jsonl``. Returns (errors, interrupted)."""
+    start = time.time()
+    completed = errors = 0
+    interrupted = False
+    last_report = start
+    in_flight: dict = {}
+    pending = iter(jobs)
+    stop_submitting = False
+    max_in_flight = max(2, 2 * workers)
+    err_file = open(out / "errors.log", "a")
+    runs_file = open(out / "runs.jsonl", "a")
+
+    ex = ProcessPoolExecutor(max_workers=workers, initializer=_init_worker)
+    try:
+        while True:
+            while len(in_flight) < max_in_flight and not stop_submitting:
+                if max_hours > 0 and (time.time() - start) > max_hours * 3600:
+                    log.info("time budget (%.2f h) reached: no new tasks, waiting for %d running",
+                             max_hours, len(in_flight))
+                    stop_submitting = True
+                    break
+                job = next(pending, None)
+                if job is None:
+                    stop_submitting = True
+                    break
+                in_flight[ex.submit(run_task, job)] = job
+            if not in_flight:
+                break
+            finished, _ = wait(list(in_flight), timeout=30, return_when=FIRST_COMPLETED)
+            for fut in finished:
+                job = in_flight.pop(fut)
+                try:
+                    row = fut.result()
+                except Exception:  # noqa: BLE001 (e.g. a worker process died)
+                    row = {"task_id": job["task_id"], "error": traceback.format_exc()}
+                if "error" in row:
+                    errors += 1
+                    err_file.write(f"=== {row['task_id']}\n{row['error']}\n")
+                    err_file.flush()
+                else:
+                    runs_file.write(json.dumps(row, default=_json_default) + "\n")
+                    runs_file.flush()
+                    completed += 1
+            if time.time() - last_report >= 60:
+                last_report = time.time()
+                elapsed = last_report - start
+                left = len(jobs) - completed - errors
+                eta = (elapsed / completed * left / 3600) if completed else float("nan")
+                log.info("done %d/%d (+%d previously) | errors %d | elapsed %.2f h | ETA %.2f h",
+                         completed, len(jobs), n_done, errors, elapsed / 3600, eta)
+    except KeyboardInterrupt:
+        interrupted = True
+        log.info("interrupted: cancelling queued tasks, waiting for running ones (Ctrl-C again to force)")
+        ex.shutdown(wait=True, cancel_futures=True)
+    else:
+        ex.shutdown(wait=True)
+    finally:
+        runs_file.close()
+        err_file.close()
+
+    log.info("finished: %d runs written, %d errors, %.2f h", completed, errors, (time.time() - start) / 3600)
+    return errors, interrupted
+
+
 # ====================================================================== main
 def parse_args():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -370,64 +438,7 @@ def main() -> int:
             finalize(out, log)
         return 0
 
-    start = time.time()
-    completed = errors = 0
-    last_report = start
-    in_flight: dict = {}
-    pending = iter(jobs)
-    stop_submitting = False
-    max_in_flight = max(2, 2 * args.workers)
-    err_file = open(out / "errors.log", "a")
-    runs_file = open(runs_path, "a")
-
-    ex = ProcessPoolExecutor(max_workers=args.workers, initializer=_init_worker)
-    try:
-        while True:
-            while len(in_flight) < max_in_flight and not stop_submitting:
-                if args.max_hours > 0 and (time.time() - start) > args.max_hours * 3600:
-                    log.info("time budget (%.2f h) reached: no new tasks, waiting for %d running",
-                             args.max_hours, len(in_flight))
-                    stop_submitting = True
-                    break
-                job = next(pending, None)
-                if job is None:
-                    stop_submitting = True
-                    break
-                in_flight[ex.submit(run_task, job)] = job
-            if not in_flight:
-                break
-            finished, _ = wait(list(in_flight), timeout=30, return_when=FIRST_COMPLETED)
-            for fut in finished:
-                job = in_flight.pop(fut)
-                try:
-                    row = fut.result()
-                except Exception:  # noqa: BLE001 (e.g. a worker process died)
-                    row = {"task_id": job["task_id"], "error": traceback.format_exc()}
-                if "error" in row:
-                    errors += 1
-                    err_file.write(f"=== {row['task_id']}\n{row['error']}\n")
-                    err_file.flush()
-                else:
-                    runs_file.write(json.dumps(row, default=_json_default) + "\n")
-                    runs_file.flush()
-                    completed += 1
-            if time.time() - last_report >= 60:
-                last_report = time.time()
-                elapsed = last_report - start
-                left = len(jobs) - completed - errors
-                eta = (elapsed / completed * left / 3600) if completed else float("nan")
-                log.info("done %d/%d (+%d previously) | errors %d | elapsed %.2f h | ETA %.2f h",
-                         completed, len(jobs), len(done), errors, elapsed / 3600, eta)
-    except KeyboardInterrupt:
-        log.info("interrupted: cancelling queued tasks, waiting for running ones (Ctrl-C again to force)")
-        ex.shutdown(wait=True, cancel_futures=True)
-    else:
-        ex.shutdown(wait=True)
-    finally:
-        runs_file.close()
-        err_file.close()
-
-    log.info("finished: %d runs written, %d errors, %.2f h", completed, errors, (time.time() - start) / 3600)
+    errors, _ = run_jobs(jobs, len(done), out, log, args.workers, args.max_hours)
     finalize(out, log)
     if errors:
         log.info("some tasks failed; see %s (they are retried if you re-run the same command)", out / "errors.log")

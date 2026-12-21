@@ -48,9 +48,11 @@ spad/
   metrics.py      compute_metrics -> GraphMetrics; degree_distribution; component_sizes
   experiments.py  run_once, run_replicates, sweep (optional multiprocessing), write_csv
 tests/test_spad.py   25 tests (all passing when last run)
+tests/test_thresholds.py   13 tests: exactness of the augmenting-path matching, threshold script end to end at n <= 80
 tests/test_local_limit.py   14 tests of the analytic predictions (no simulation)
 examples/quickstart.py   usage examples (NOT executed by the assistant)
 scripts/run_overnight.py   big resumable experiment runner (NOT executed by the assistant; only a --dry-run)
+scripts/run_thresholds.py   the three threshold sweeps of app:local (window, cstar, giant); resumable; --report compares with theory (NOT executed by the assistant; only --dry-run and tiny tests)
 scripts/check_meanfield.py numerical checks of the appendix formulas + comparison with results/ (fast, no simulation)
 scripts/check_local_limit.py numerical checks of appendix app:local + comparison with results/ (~1.5 min, no simulation)
 report/          LaTeX report (LNCS), one folder per section; build with latexmk -pdf main.tex
@@ -74,6 +76,7 @@ Conventions: isolated vertices are components of size 1, so `smallest_component 
 - **`c = 0` edge cases.** If fewer than `m` vertices have positive weight (possible after heavy deletion), the exact fallback takes all of them and fills the rest uniformly among the others. This is a modelling choice, not part of the proposal.
 - **Randomness.** One `SeedSequence(seed)` is split into a `random.Random` stream (scalar draws) and a numpy `Generator` (binomial counts, fallbacks). Same seed ⇒ same graph.
 - **Matching.** Exact speed-ups before networkx: drop isolated vertices; repeatedly match a degree-1 vertex with its neighbour (exact rule); run `nx.max_weight_matching(maxcardinality=True)` on each connected component of the remaining kernel. Verified equal to plain networkx on random graphs and small SPAD graphs in the tests.
+- **Augmenting-path matching** (`maximum_matching(..., method="augment")`): greedy start + Edmonds search from each unmatched vertex; exact, tested against networkx and with Tutte-Berge certificates. Default is still "networkx" (old sweeps unchanged); `run_thresholds.py` uses "augment", because networkx took ~400 s per graph at n = 30k. Speed at n >= 10k is unmeasured: check `t_matching` in the first runs.
 - **Performance: not benchmarked in this repo.** Earlier, a plain networkx matching on BA graphs with `m=2` took ≈ 0.24 s (n=1000), 0.83 s (n=2000), 3.6 s (n=4000), i.e. roughly quadratic; the leaf reduction should help but its gain is unmeasured. The user will run the real experiments; record timings here when available. Hub-targeted deletion (`a>0`) uses rejection with a loose bound and may be slow for large `n` and large `a`.
 
 ## 5. Status
@@ -167,6 +170,19 @@ Behaviour of `scripts/run_overnight.py`:
 - Plots: `python plotting/plot_results.py --results results/night` writes PNGs + `index.md` to `figures/night/` (`--formats png,pdf`, `--dpi`, `--only isolated,giant,matching,degree,diagnostics`, `--degree-n N`). Needs `runs.jsonl` for the degree plots (`runs.csv` works for the rest). Figures (one file per (m, a) where noted): `isolated_vs_lambda`, `isolated_count_vs_n` (H1); `giant_vs_lambda`, `second_component_vs_lambda`, `nontrivial_components_vs_lambda`; Molloy–Reed scatter views include `molloy_reed_vs_giant` (color = shift, marker = deletion exponent), `molloy_reed_vs_giant_by_m` (color = m, marker = deletion level, panels = a), and `molloy_reed_vs_giant_by_deletion` (color = deletion level, marker = m, panels = a); `perfect_matching_vs_lambda`, `deficiency_vs_lambda`, `excess_deficiency_vs_lambda` (unmatched non-isolated vertices / n, tests H3), `deficiency_vs_isolated` (deficiency >= #isolated; distance from the diagonal = obstruction beyond isolated vertices); `degree_ccdf` (H2, averaged histograms, rows = a, curves = lambda/m), `max_degree_vs_n`; `diagnostics` (run times, matching status, fallbacks). Error bars are standard errors of the mean over replicates. Perfect-matching probabilities use runs with matching status `ok` only.
 - The grids in the presets are generic exploration grids, not yet tuned to the thresholds; threshold-specific scalings of `q(n)` / `c(n)` still have to be chosen (see §5).
 
+Threshold sweeps (user runs them; theory in `report/appendix/local_limit.tex`):
+
+```bash
+python scripts/run_thresholds.py all --dry-run      # count tasks
+python scripts/run_thresholds.py all --smoke        # tiny check -> results/thresholds_smoke_*
+nohup python scripts/run_thresholds.py all --workers 12 --max-hours 9 > thresholds.out 2>&1 &
+python scripts/run_thresholds.py all --report       # simulation vs theory (also report.csv)
+```
+
+- `window`: `c = n^2`, `lam = Lam n^(-1/m)`, m = 2, 3; `x = mu` = limiting mean number of isolated vertices; P(no isolated) vs P(perfect matching) (H3).
+- `cstar`: `lam = 0`, m = 2, c = 10..14; unmatched fraction vs theory around c* = 12.04.
+- `giant`: `lam/m = f_c + offset` for m = 2, 3 and c = 1, 5, n^2; no matching; estimates f_c from the crossing of |C1|/n^(2/3) (assumed exponent).
+
 ```python
 from spad import SPADParams, SPADModel, compute_metrics
 p = SPADParams.from_lambda(n=10_000, m=2, lam=0.5, c=1.0, a=0.0, seed=1)
@@ -175,6 +191,8 @@ print(compute_metrics(g).to_dict())
 ```
 
 ## 9. Changelog
+
+- v0.11.0: added `scripts/run_thresholds.py` (three threshold sweeps with report vs theory), `augmenting_matching` in `spad/matching.py`, `tests/test_thresholds.py`; the execution loop of `run_overnight.py` moved to `run_jobs()` (same behaviour). No sweep was run.
 
 - v0.10.0: added `report/appendix/local_limit.tex` (giant component, matchings, refined H3), `spad/local_limit.py`, `scripts/check_local_limit.py`, `tests/test_local_limit.py`, `experiment_interpretations/local_limit_2026-12-21.csv` (predictions vs stored runs) and 4 references. No simulation was run.
 
