@@ -1,0 +1,549 @@
+\section{Local Limit: Giant Component and Perfect Matchings}
+\label{app:local}
+
+\Cref{app:derivation} describes one vertex at a time. Giant components and
+matchings depend on the whole neighbourhood of a vertex, so this appendix derives
+the local (tree) limit of \SPAD\ for uniform deletion ($a=0$) and extracts from it
+\begin{itemize}
+\item a probabilistic form of $p_0$ that also covers the critical line
+  (\cref{app:bdi});
+\item the threshold of the giant component, in closed form for large shifts
+  (\cref{app:giant});
+\item lower bounds on the number of unmatched vertices, and the shift below which
+  no near-perfect matching exists even without deletion (\cref{app:matching});
+\item the relation between the isolated-vertex and the perfect-matching thresholds
+  when $\lambda(n)\to0$, that is, H3 (\cref{app:h3}).
+\end{itemize}
+We use $A,\alpha,\beta$ from~\eqref{eq:alphabeta} and write $r=\alpha-\beta$ (not
+the integer $r$ of \cref{sec:model}).
+
+\paragraph{What is proved.}
+For \emph{uniform attachment} ($c(n)/n\to\infty$, see \cref{lem:coupling}) the
+results below are statements about the model, given the local convergence
+\begin{equation}
+  (G_n,\text{uniform vertex})\ \longrightarrow\ (\mathcal T,o)
+  \quad\text{locally in probability,}
+  \label{eq:LL}
+\end{equation}
+where $\mathcal T$ is the branching tree of \cref{app:tree}. In that case
+\eqref{eq:LL} follows from first and second moments of neighbourhood counts, using
+\cref{lem:thinning}; we do not write out this routine computation. For smaller $c$,
+\eqref{eq:LL} is an \emph{assumption} of the same mean-field type as in
+\cref{app:rate}. Numbers obtained by discretising the limit are numerical, not
+proved. We mark conjectures as such.
+
+% =====================================================================
+\subsection{Degrees as a birth--death--immigration process}
+\label{app:bdi}
+
+Call $\tau=\log(n/s)$ the \emph{age} of a vertex or edge created at step $s$. The
+age of a uniform vertex is asymptotically $\mathrm{Exp}(1)$. By \cref{app:rate}, in
+logarithmic time a vertex of degree $k$ gains an edge at rate $\alpha(k+c)$ and
+loses one at rate $\beta k$. Its degree is thus a linear birth--death process with
+immigration started from $m$: each half-edge splits at rate $\alpha$ and dies at
+rate $\beta$, and new ones immigrate at rate $\alpha c$. If
+$P_k(\tau)$ is the law at age $\tau$, integrating the Kolmogorov equations against
+$e^{-\tau}$ shows that $\int_0^\infty e^{-\tau}P_k(\tau)\,d\tau$
+solves~\eqref{eq:rate-app}. Put $\varepsilon(\tau)=(e^{r\tau}-1)/r$, with
+$\varepsilon(\tau)=\tau$ if $r=0$.
+
+\begin{proposition}[Isolated vertices, all regimes]
+\label{prop:p0all}
+A vertex of age $\tau$ is isolated with probability
+\begin{equation}
+  P_0(\tau)=\Bigl(\frac{\beta\,\varepsilon(\tau)}{1+\alpha\,\varepsilon(\tau)}\Bigr)^{m}
+  \bigl(1+\alpha\,\varepsilon(\tau)\bigr)^{-c},
+  \qquad p_0=\int_0^\infty e^{-\tau}P_0(\tau)\,d\tau .
+  \label{eq:p0-age}
+\end{equation}
+On the critical line $\alpha=\beta$ this gives, with Tricomi's function $U$,
+\begin{equation}
+  p_0=\frac{m!}{\alpha}\;U\Bigl(m+1,\,2-c,\,\frac1\alpha\Bigr).
+  \label{eq:p0-crit}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+A linear birth--death family started from one half-edge is extinct at time $\tau$
+with probability $\beta\varepsilon/(1+\alpha\varepsilon)$, and with immigration at
+rate $\alpha c$ from zero the process is at $0$ with probability
+$(1+\alpha\varepsilon)^{-c}$. Both are classical and can be checked in the
+Kolmogorov equations. The $m$ initial families and the immigrants are independent.
+For $\alpha=\beta$, $\varepsilon(\tau)=\tau$, and $u=\alpha\tau$ gives
+$p_0=\alpha^{-1}\int_0^\infty e^{-u/\alpha}u^m(1+u)^{-m-c}\,du$, which is
+\eqref{eq:p0-crit}.
+\end{proof}
+
+\Cref{eq:p0-crit} supplies the case missing in \cref{app:isolated}. For example,
+$m=2$, $c=0$, $\lambda=1$ gives $p_0=0.21096$; the simulations give $0.2106$
+at $n=3\cdot10^4$. \Cref{eq:p0-age} also shows \emph{which} vertices are isolated. For $c=0$ the
+probability $P_0(\tau)$ increases with age, whereas for $c>0$ and $\beta\le\alpha$ it
+tends to $0$ as $\tau\to\infty$: the oldest vertices are almost never isolated.
+
+% =====================================================================
+\subsection{Uniform attachment: an exact thinning representation}
+\label{app:thinning}
+
+\begin{lemma}[Large shifts are uniform attachment]
+\label{lem:coupling}
+For fixed $m$, \SPAD\ with shift $c$ and the same process with uniform attachment
+can be coupled so that they differ with probability $O(n/c)$. In particular they
+are asymptotically equivalent if $c(n)/n\to\infty$.
+\end{lemma}
+
+\begin{proof}
+A draw proportional to $d_u+c$ picks a uniform vertex with probability
+$cN/(cN+2E)$ and an endpoint of a uniform edge otherwise. Since $E\le mN$, the
+second case has probability at most $2m/c$. The expected number of draws per step,
+including rejected repetitions, is bounded by a constant depending on $m$. A union
+bound over $n$ steps gives the claim.
+\end{proof}
+
+This covers the shifts $n\log n$ and $n^2$ of the second sweep.
+
+\begin{lemma}[Thinning]
+\label{lem:thinning}
+For uniform attachment and $a=0$, $G_n$ is a uniform attachment graph from which an
+edge set, independent of that graph given the arrival times of the edges, has
+been removed. For every fixed $j$ and $\epsilon>0$, $j$ given edges that arrived at
+steps $s_1,\dots,s_j\ge\epsilon n$ all survive with probability
+$\prod_i(s_i/n)^{\beta}+o(1)$.
+\end{lemma}
+
+\begin{proof}
+Give every edge a label (arrival step and index). The number of edges $E_t$
+depends only on $(D_t)$, and each deletion picks a uniform label among those
+present. The surviving labels are therefore a function of the deletion randomness
+alone, and uniform attachment never looks at the degrees. Given $(D_t)$, $j$ present
+edges all survive one deletion with probability $1-j/E$. Since
+$E_t=(m-\lambda)t(1+o(1))$ uniformly for $t\ge\epsilon n$, the product over all
+deletions after the arrival times converges to
+$\prod_i\exp\bigl(-\int_{s_i}^n\frac{\lambda\,dt}{(m-\lambda)t}\bigr)$.
+\end{proof}
+
+A vertex born at step $xn$ thus keeps each of its $m$ out-edges with probability
+$x^\beta$, and its surviving in-edges form in the limit a Poisson process with
+intensity $my^{\beta-1}dy$ on $(x,1)$. Hence it is isolated with probability
+$(1-x^\beta)^m\exp\bigl(-\tfrac m\beta(1-x^\beta)\bigr)$. Integrating over
+$x\in(0,1)$ gives~\eqref{eq:p0-limit}, which is therefore rigorous here:
+
+\begin{proposition}
+\label{prop:rigorousp0}
+If $c(n)/n\to\infty$ and $\lambda\in(0,m)$ is fixed, then
+$\niso/n\to p_0^{(\infty)}>0$ in probability. In particular, with high probability
+$G_n$ has no perfect matching.
+\end{proposition}
+
+\begin{proof}
+The expectation converges by the computation above (vertices born before $\epsilon n$
+contribute at most $\epsilon$). For two vertices born after $\epsilon n$ the events
+are asymptotically independent by \cref{lem:thinning} with $j$ replaced by the
+(tight) number of edges at both vertices, so the variance of $\niso/n$ vanishes.
+\end{proof}
+
+% =====================================================================
+\subsection{The limiting tree}
+\label{app:tree}
+
+An edge of age $y$ joins a \emph{younger} endpoint, also of age $y$, and an
+\emph{older} one. When the neighbourhood of a vertex is explored, an edge leads
+either to its older endpoint (type $O$) or to its younger endpoint (type $Y$). The
+types of the limiting multi-type branching tree are pairs $(y,O)$ and $(y,Y)$.
+\begin{itemize}
+\item \emph{Type $(y,Y)$.} The new vertex has age $y$ and $m-1$ other initial
+  half-edges. Its degree evolves as in \cref{app:bdi}, given that the edge
+  through which it was reached is still present.
+\item \emph{Type $(y,O)$.} The new vertex was chosen as a target at age $y$. Its own
+  age $s>y$ has density $\frac{\alpha}{m}e^{-(s-y)}\,\E[X_{s-y}+c]$, where $X$ is
+  the degree process started from $m$, and its history before age $y$ is biased by
+  $X_{s-y}+c$.
+\end{itemize}
+In both cases a surviving half-edge that arrived at age $x$ leads to a vertex of type
+$(x,Y)$, and a surviving initial half-edge of a vertex of age $s$ to one of type
+$(s,O)$. For $\phi=(\phi_O,\phi_Y)$ with values in $[0,1]$ let
+\begin{equation}
+  \Phi_\sigma[\phi](y)=\E\Bigl[\,\prod_{\text{children }i\text{ of a }(y,\sigma)\text{ vertex}}
+     \phi_{\sigma_i}(y_i)\Bigr],\qquad \sigma\in\{O,Y\},
+  \label{eq:functional}
+\end{equation}
+and let $\Phi_o[\phi]$ be the same expectation at the root. Because half-edges
+evolve independently, $\Phi$ is explicit up to one-dimensional integrals. Let
+$q(y)$ be the expected product over a half-edge that attaches at age $y$ and all
+its descendants, and $Q(y;w)$ the same for a half-edge with mark $w$. Then
+\begin{equation}
+  \partial_yQ=-(\alpha+\beta-\alpha q)\,Q+\beta,\quad Q(0;w)=w,\quad
+  q(y)=Q\bigl(y;\phi_Y(y)\bigr),
+  \label{eq:riccati}
+\end{equation}
+and with $I(y)=\exp\bigl(-\alpha\int_0^y(1-q)\bigr)$,
+\begin{equation}
+  \Phi_o=\!\int_0^\infty\! e^{-y}\,Q(y;\phi_O(y))^{m}I(y)^{c}\,dy,\qquad
+  \Phi_Y(y)=Q(y;\phi_O(y))^{m-1}I(y)^{1+c}.
+  \label{eq:phiY}
+\end{equation}
+The factor $I^{1+c}$ collects the immigrants ($I^c$) and the offspring of the edge
+known to survive ($I$). $\Phi_O$ follows by weighting each half-edge alive at age
+$y$ by $\theta$ and differentiating at $\theta=1$, which produces the bias by
+$X+c$. All quantities below come from this one functional. It is implemented in
+\texttt{spad/local\_limit.py}.
+
+% =====================================================================
+\subsection{Giant component}
+\label{app:giant}
+
+Let $\zeta$ be the probability that $\mathcal T$ is infinite. It equals
+$1-\Phi_o[\phi]$ for the smallest solution of $\phi=\Phi[\phi]$. Under~\eqref{eq:LL}
+the largest component $C_1$ satisfies $|C_1|/n\le\zeta+o(1)$ with high probability,
+because the fraction of vertices in components larger than $K$ converges to
+$\Prob(|\mathcal T|>K)$. Let $\mathcal K$ be the mean offspring operator and $\rho$
+its spectral radius. Write $S(u)=1+\alpha\varepsilon(u)$,
+$T(u)=(1+c)S(u)+(m-1)e^{ru}$ and $B=\langle k^2\rangle+c\langle k\rangle$, where
+multiplying~\eqref{eq:rate-app} by $k^2$ and summing gives
+\begin{equation}
+  \langle k^2\rangle=
+  \frac{\alpha\bigl[(1+2c)\langle k\rangle+c\bigr]+\beta\langle k\rangle+m^2}
+       {1-2(\alpha-\beta)},\qquad\langle k\rangle=2(m-\lambda).
+  \label{eq:k2}
+\end{equation}
+
+\begin{proposition}[Mean offspring operator]
+\label{prop:kernel}
+The mean number of children has the densities
+\begin{align*}
+  (y,O)\to(s,O)&:\ \alpha\,e^{-(s-y)}\,T(s-y)\,e^{-\beta s}\,\mathbf 1\{s>y\},\\
+  (y,O)\to(x,Y)&:\ \alpha\,e^{-(x-y)_+}\Bigl[\tfrac{\alpha B}{m}\,e^{r|x-y|}
+      +(1+c)\,S(|x-y|)\Bigr]e^{-\beta x},\\
+  (y,Y)\to(x,Y)&:\ \alpha\,T(y-x)\,e^{-\beta x}\,\mathbf 1\{x<y\},
+\end{align*}
+and a $(y,Y)$ vertex has on average $(m-1)e^{-\beta y}$ children of type $(y,O)$.
+\end{proposition}
+
+\begin{proof}
+The mean of $X$ after time $u$ from initial value $k$ is
+$ke^{ru}+\alpha c\,\varepsilon(u)$, and a half-edge known to survive has on average
+$S(u)$ members in its family, itself included. For a $(y,Y)$ vertex the expected
+degree plus $c$ at age $x$ is therefore
+$S(u)+(m-1)e^{ru}+\alpha c\,\varepsilon(u)+c=T(u)$ with $u=y-x$. Multiplying by
+$\alpha$ and by the survival probability $e^{-\beta x}$ gives the last line. For a
+$(y,O)$ vertex, integrate over its age $s$ with density
+$\frac\alpha me^{-(s-y)}\E[X_{s-y}+c]$ and bias $X+c$. A given initial half-edge
+is alive at age $y$ with probability $e^{-\beta(s-y)}$, and then the expected bias
+is $T(s-y)$; summing over $m$ half-edges and multiplying by $e^{-\beta y}$ gives
+the first line. The second line uses that integrating over $s$ replaces moments of
+$X$ by moments of $(p_k)$: $\int_0^\infty e^{-u}\E[X_u(X_u+c)]\,du=B$ and
+$\int_0^\infty e^{-u}\E[X_u+c]\,du=A=m/\alpha$.
+\end{proof}
+
+If $\rho<1$, the expected size of $\mathcal T$ is finite, so $\zeta=0$ and there is
+no giant component. If $\rho>1$, then $\zeta>0$. That $|C_1|/n\to\zeta$ in this
+case, i.e.\ that the infinite pieces join up, does not follow from local convergence
+alone. It is known for percolation on preferential attachment
+graphs~\cite{hazra2023}, where the threshold is the same spectral-radius
+condition. For \SPAD\ we conjecture it.
+
+\begin{proposition}[Threshold for uniform attachment]
+\label{prop:kummer}
+Let $c\to\infty$. For $m=1$ there is no giant component for any $\lambda>0$. For
+$m\ge2$ there is a unique $\beta_c$ with $\rho=1$; it is the largest solution of
+\begin{equation}
+  {}_1F_1\Bigl(-\tfrac{(\sqrt m-1)\,\delta}{2};\ \delta;\ \frac{2\sqrt m}{\beta}\Bigr)=0,
+  \qquad \delta=\frac1\beta-1
+  \label{eq:kummer}
+\end{equation}
+(at $\delta=0$ the left side is defined by continuity), and $\rho<1$ iff
+$\lambda/m>f_c=\beta_c/(1+\beta_c)$.
+\end{proposition}
+
+\begin{proof}
+Use $x=e^{-y}$, the relative birth time. For $c\to\infty$ the operator is
+\begin{align*}
+  (\mathcal Kf)_O(x)&=m\,x^{\beta-1}\!\int_0^xf_O+m\!\int_x^1\!y^{\beta-1}f_Y(y)\,dy,\\
+  (\mathcal Kf)_Y(x)&=(m-1)x^{\beta-1}\!\int_0^xf_O+m\!\int_x^1\!y^{\beta-1}f_Y(y)\,dy .
+\end{align*}
+For $\beta>0$ it maps bounded functions to uniformly H\"older functions, so it is
+compact and positive on $C[0,1]^2$. If $\rho>0$, it is an eigenvalue
+(Krein--Rutman). Let $\mathcal Kf=\mu f$ with $\mu>0$ and set
+$\Psi(x)=x^{\beta-1}\int_0^xf_O$, $H(x)=\int_x^1y^{\beta-1}f_Y$ and
+$w=x^\beta/(\mu\beta)$. Differentiating,
+\begin{equation}
+  \Psi'+\frac{\delta}{w}\Psi=m(\Psi+H),\qquad H'=-(m-1)\Psi-mH ,
+  \label{eq:system}
+\end{equation}
+with $\Psi(0)=0$. Eliminating $\Psi$ gives $wH''+\delta H'+m(\delta-w)H=0$, and
+$H=e^{-\sqrt m\,w}g(2\sqrt m\,w)$ turns this into Kummer's equation
+$zg''+(\delta-z)g'+\frac{(\sqrt m-1)\delta}{2}g=0$. The condition $\Psi(0)=0$
+selects the analytic solution, $g={}_1F_1$ as in~\eqref{eq:kummer}. The remaining
+condition is $H=0$ at $x=1$. So the positive eigenvalues are
+$\mu=1/(\beta w_i)$, where $w_i$ are the positive zeros of $H$, and $\rho$ belongs
+to the smallest one. For $m=1$ we have $g\equiv1$, there are no zeros, and
+$\rho=0$. For $m\ge2$ all types communicate, so $\rho>0$. The
+kernels decrease in $\beta$, so $\rho$ is strictly decreasing. As $\beta\to\infty$,
+$\|\mathcal K^2\|=O(1/\beta)$ and $\rho\to0$. As $\beta\to0$, the kernels on
+$[e^{-L},1]$ converge to those with $\beta=0$, which act on $x^{-1/2}$, up to boundary
+effects that vanish as $L\to\infty$, as the matrix
+$\bigl(\begin{smallmatrix}2m&2m\\2(m-1)&2m\end{smallmatrix}\bigr)$. Hence
+$\liminf_{\beta\to0}\rho\ge2\bigl(m+\sqrt{m(m-1)}\bigr)>1$, and $\rho=1$ has exactly
+one solution $\beta_c$. Any other solution $\beta'$ of~\eqref{eq:kummer} corresponds to an
+eigenvalue $1$ below $\rho(\beta')$, so $\rho(\beta')>1$ and $\beta'<\beta_c$.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Critical deletion fraction $f_c$ of the giant component (it exists for
+$\lambda/m<f_c$). The column $c=\infty$ is~\eqref{eq:kummer}; the others solve
+$\rho=1$ numerically with the operator of \cref{prop:kernel}. The last column is the
+mean degree at the threshold for $c=\infty$.}
+\label{tab:fc}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}crrrrrrr@{}}
+\toprule
+$m$ & $c=0.1$ & $0.3$ & $1$ & $5$ & $10.31$ & $\infty$ & $\langle k\rangle_c$\\
+\midrule
+2 & 0.949 & 0.891 & 0.811 & 0.736 & 0.720 & 0.7021 & 1.192\\
+3 & 0.985 & 0.963 & 0.922 & 0.873 & 0.862 & 0.8484 & 0.910\\
+4 & 0.993 & 0.982 & 0.958 & 0.926 & 0.918 & 0.9080 & 0.736\\
+6 & 0.997 & 0.993 & 0.982 & 0.966 & 0.961 & 0.9555 & 0.534\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Consequences.}
+\begin{enumerate}
+\item The shift moves the giant-component threshold (\cref{tab:fc}), unlike the
+  isolated-vertex threshold of \cref{app:threshold}. For $m=2$, $\lambda/m=0.75$ we get
+  $\rho=1.76,\,1.19,\,0.96,\,0.92$ for $c=0,\,1,\,5,\,\log n$ ($n=3\cdot10^4$). This
+  explains the first sweep, where the giant fraction was stable in $n$ for $c=0,1$
+  and decreased with $n$ for $c=5$ and $c=\log n$.
+\item For $c=0$ the numerical $\rho$ stays above one for every $\lambda<m$: as
+  $\lambda\to m$ it tends to about $1.43$ ($m=2$) and $2.07$ ($m=3$). So without
+  shift a giant component appears to exist at every deletion rate, although its size
+  tends to zero. The reason is that new edges then only attach to vertices that
+  still have edges.
+\item For $m\ge3$ a giant component can exist with mean degree below one, which is
+  impossible in the ER graph.
+\end{enumerate}
+
+% =====================================================================
+\subsection{Unmatched vertices}
+\label{app:matching}
+
+Along locally convergent graph sequences, normalised matching numbers
+converge~\cite{bordenave2013}. Hence $\defic/n$ has a limit determined by $\mathcal T$.
+We bound it from below with the messages behind the leaf-removal algorithm of Karp
+and Sipser~\cite{karp1981}. A vertex $v$ sends to a neighbour $w$ the message $1$ (``I
+need you'') if all its other neighbours send $0$ to $v$, and $0$ otherwise. In
+$\mathcal T$, the probability $a_\sigma(y)$ that a vertex of type $(y,\sigma)$ sends
+$1$ towards the root solves $a=\Phi[1-a]$. More generally, consider pairs
+$a^-\le a^+$ with
+\begin{equation}
+  a^-=\Phi[1-a^+],\qquad a^+=\Phi[1-a^-] ,
+  \label{eq:messages}
+\end{equation}
+where $a^-$ is the probability of a \emph{certain} and $a^+$ of a \emph{possible}
+message $1$. Leaf removal gives the extremal pair, the limit of iterating from
+$a^-=0$. A solution of $a=\Phi[1-a]$ is the case $a^-=a^+=a$.
+
+\begin{proposition}[Lower bound on the deficiency]
+\label{prop:deficiency}
+Assume~\eqref{eq:LL}. For the extremal pair, and for every solution with $a^-=a^+$,
+with high probability $\defic/n\ge\Delta-o(1)$, where
+\begin{equation}
+  \Delta=\Phi_o[1-a^+]+\Phi_o[1-a^-]-1
+  +m\!\int_0^\infty\!\!e^{-(1+\beta)y}\bigl(a_O^-a_Y^++a_O^+a_Y^-\bigr)(y)\,dy .
+  \label{eq:Delta}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Decorate the edges of $\mathcal T$ with messages in both directions. For the
+extremal pair they are a function of the tree. In the symmetric case, draw
+independent messages with probabilities $a$ at depth $K$ and propagate them
+inwards; these laws are consistent in $K$ because $a=\Phi[1-a]$. The decoration
+does not single out the root, so the decorated tree is unimodular. Let $I$ be the
+set of vertices that receive no possible message $1$, and $\mathcal S$ the set of
+vertices that receive at least two certain ones.
+
+Let $v\in I$ and $w\sim v$. All neighbours of $v$ send a certain $0$, so $v$ sends
+a certain $1$ to $w$. As $w$ sends a certain $0$ to $v$, it receives a certain $1$
+from another neighbour. Hence $w\in\mathcal S$: all neighbours of $I$ lie in
+$\mathcal S$.
+
+Take maximum matchings $M_n$ of $G_n$. The triples $(G_n,M_n,\text{root})$ are
+tight, and any subsequential local limit is a unimodular tree with a random
+matching $M$ whose probability of leaving the root unmatched is the limit of
+$\defic/n$. Take messages and $M$ conditionally independent given the tree.
+Each matched vertex of $I$ is matched to a different vertex of $\mathcal S$, so by
+the mass-transport principle $\Prob(o\in I,\ o\text{ matched})\le\Prob(o\in\mathcal
+S)$, and $\Prob(o\text{ unmatched})\ge\Prob(o\in I)-\Prob(o\in\mathcal S)$.
+
+It remains to compute the right-hand side. $\Prob(o\in I)=\Phi_o[1-a^+]$, and
+$\Prob(o\in\mathcal S)$ equals $1-\Phi_o[1-a^-]$ minus the probability of receiving
+exactly one certain $1$. In that case the edge $ow$ carrying it is the only edge
+at $o$ with a certain $1$ towards $o$ and a possible $1$ from $o$. The expected
+number of such edges at $o$ is the integral in~\eqref{eq:Delta}, because there are
+$m\,e^{-(1+\beta)y}\,dy$ surviving edges of age $y$ per vertex and the two sides
+of an edge are independent given its age.
+\end{proof}
+
+Isolated vertices are always in $I$, and $\Delta$ adds the non-local
+obstructions. If iterating from $a^-=0$ gives $a^-=a^+$, then leaf removal leaves
+only $o(n)$ vertices, and $\Delta$ is the exact limit of $\defic/n$.
+
+\paragraph{No deletion.}
+For $\lambda=0$ there are no isolated vertices and, for $m\ge2$, no leaves, so the
+extremal pair gives $\Delta=0$. The symmetric solution does not. Its $\Delta$ is
+positive exactly for small shifts:
+\[
+\setlength{\arraycolsep}{6pt}
+\begin{array}{l@{\quad}rrrrr}
+ & c=0 & c=1 & c=5 & c=\log n & c=2\log n\\
+ m=2,\ \Delta: & 0.161 & 0.103 & 0.028 & 0.004 & -0.011\\
+ \quad\text{simulated}: & 0.161 & 0.103 & 0.028 & 0.003 & 0.000\\
+ m=3,\ \Delta: & 0.017 & -0.024 & -0.089 & -0.116 & -0.133\\
+ \quad\text{simulated}: & 0.017 & 0.000 & 0.000 & 0.000 & 0.000
+\end{array}
+\]
+(simulated: mean $\defic/n$ at $n=3\cdot10^4$, first sweep). The bound changes sign at the \emph{critical shift}
+\begin{equation}
+  c^*(2)\approx12.04,\qquad c^*(3)\approx0.36,
+  \label{eq:cstar}
+\end{equation}
+and is negative for $m=4$ and $m=6$ at every shift we computed, including $c=0$. For $c<c^*(m)$ a
+positive fraction of the vertices is unmatched for every $\lambda\ge0$ small
+enough, so no choice of $\lambda(n)\to0$ yields a perfect matching. For $c>c^*(m)$ we
+\emph{conjecture} that $\defic=o(n)$ at $\lambda=0$. This settles two observations of the
+sweeps. The jump for $m=3$ between $c=0$ (perfect matching in 2 of 120 runs) and
+$c=1$ (120 of 120) is real, because $c^*(3)$ lies between them. For $m=2$, perfect
+matchings appear for $c=2\log n\ge13.8$ but not at $n=3\cdot10^4$ for
+$c=\log n=10.3$. With $c(n)=\log n$ and $m=2$ they should become typical only for
+$n>e^{12.04}\approx1.7\cdot10^5$, a prediction that can be tested.
+
+% =====================================================================
+\subsection{Isolated vertices versus perfect matchings (H3)}
+\label{app:h3}
+
+By \cref{prop:rigorousp0} a perfect matching needs $\lambda=\lambda(n)\to0$. Let
+$c(n)/n\to\infty$, and let $\lambda=\Lambda n^{-1/m}$ be in the window of
+\cref{app:threshold}. A \emph{minimal obstruction} is a set $S$ of $s\ge0$ vertices
+together with $s'\ge s+1$ odd components of $G_n-S$, with $K$ vertices in total,
+such that these $K+s$ vertices span a connected graph through the edges that
+touch the components. By Tutte's theorem, a graph with an even number of vertices has
+no perfect matching iff such an obstruction exists.
+
+\begin{lemma}[Cost of an obstruction]
+\label{lem:cost}
+If the graph spanned by the obstruction is a tree and its components avoid the
+initial clique, then at least
+\begin{equation}
+  m+(m-2)(K-1)
+  \label{eq:cost}
+\end{equation}
+edges have been deleted at the vertices of its components.
+\end{lemma}
+
+\begin{proof}
+The $K$ component vertices created $mK$ distinct edges. Every surviving one lies in
+the tree, which has $K+s-1$ edges. So at least $mK-(K+s-1)$ were deleted. As
+$s\le s'-1\le K-1$, this is at least $(m-2)K+2$.
+\end{proof}
+
+A tree-like configuration with $d$ deletions occurs about $n\lambda^d$ times. Each
+additional cycle saves at most one deletion and costs a factor $n^{-1}$ (up to
+logarithms), which is negligible since $\lambda\gg n^{-1}$. Therefore, within the
+window:
+\begin{itemize}
+\item \emph{$m\ge3$:} every obstruction of bounded size with $K\ge2$ needs at least
+  $2m-2>m$ deletions and disappears. Only $K=1$, $s=0$ remains: isolated vertices.
+\item \emph{$m=2$:} the cost is $2$ for \emph{every} $K$, attained by $s+1$
+  vertices that each keep only edges to $S$. Infinitely many types of
+  obstruction appear on the same scale $\lambda\asymp n^{-1/2}$ as isolated vertices.
+\end{itemize}
+
+\begin{proposition}[Window]
+\label{prop:window}
+Let $c(n)/n\to\infty$ and $\lambda=\Lambda n^{-1/m}$ with $\Lambda>0$ fixed. Then
+$\niso$ converges in law to a Poisson variable with mean
+$\Lambda^mK_{m,\infty}$, $K_{m,\infty}=m!/\bigl(m^m(m+1)^{m+1}\bigr)$. For $m=2$ the
+number of pairs of leaves with a common neighbour is asymptotically an independent Poisson
+variable with mean $\frac{11}{1125}\Lambda^2$, so for even $n$
+\begin{equation}
+  \limsup_{n\to\infty}\Prob(\text{perfect matching})
+  \le e^{-\left(\frac1{54}+\frac{11}{1125}\right)\Lambda^2}
+  <e^{-\Lambda^2/54}=\lim_{n\to\infty}\Prob(\niso=0).
+  \label{eq:gap}
+\end{equation}
+\end{proposition}
+
+\begin{proof}[sketch]
+As $\beta\sim\lambda/m$, a given edge of a vertex born at $xn$ is deleted with probability
+$\sim\frac\lambda m\log\frac1x$, and no in-edge ever arrived with probability
+$\sim x^m$ (deleted in-edges cost further factors $\lambda$). So
+$\E\niso\sim n\int_0^1\bigl(\tfrac\lambda m\log\tfrac1x\bigr)^mx^m\,dx
+=n\lambda^mK_{m,\infty}$. For $m=2$ a vertex born at $xn$ is a leaf that keeps one
+of its two out-edges with probability $\sim x^2\lambda\log\frac1x$, and the
+remaining edges of two vertices born at $xn<yn$ have the same endpoint with
+probability $\sim1/(yn)$. This gives
+\[
+  n\lambda^2\int_0^1\!\!\int_0^y x^2y\,\log\tfrac1x\,\log\tfrac1y\,dx\,dy
+  =\tfrac{11}{1125}\,n\lambda^2 .
+\]
+Pairs in which a leaf keeps an in-edge need more deletions. By \cref{lem:thinning}, disjoint
+configurations are asymptotically independent, so the joint factorial moments
+converge to products of powers of the two means, which gives the joint Poisson limit. Two leaves
+with a common neighbour cannot both be matched.
+\end{proof}
+
+\paragraph{Refined H3.}
+These results support the following picture for $a=0$.
+\begin{enumerate}
+\item If $c<c^*(m)$, there is no perfect-matching threshold in $\lambda(n)$ at all: a
+  linear number of vertices is unmatched as $\lambda\to0$.
+\item If $m\ge3$ and $c>c^*(m)$, we conjecture that both thresholds coincide in the
+  strong sense $\Prob(\text{perfect matching})-\Prob(\niso=0)\to0$ for even $n$. What is
+  missing is control of obstructions of unbounded size. For $\lambda=0$ this is
+  known for uniform attachment with $m\ge5$~\cite{acan2019}.
+\item If $m=2$ and $c>c^*(2)$, both events live on the scale $\lambda\asymp n^{-1/2}$,
+  but a perfect matching is strictly less likely than the absence of isolated
+  vertices, by~\eqref{eq:gap} for uniform attachment.
+\end{enumerate}
+So the condition in H3 that ``$c(n)$ is large enough'' becomes $c>c^*(m)$, a
+constant and not a growing function. The simulated runs agree. Among those with
+$a=0$, $\lambda>0$ and no isolated vertex, a perfect matching exists in 232 of 234 runs
+for $m\ge3$, $c\ge1$, in 0 of 5 for $m=3$, $c=0$, and in 0 of 6 for $m=2$. These runs
+have fixed $\lambda/m$; the window $\lambda=\Lambda n^{-1/m}$ itself has not been
+simulated.
+
+\begin{remark}[$a\neq0$]
+The exponent in $\lambda\asymp n^{-1/m}$ should not depend on $a$. As long as the average of
+$(d_u+d_v)^a$ over the edges converges to a finite positive limit as $\lambda\to0$, a given edge
+at a vertex of bounded degree is still deleted with probability of order $\lambda$,
+and an isolated vertex still needs $m$ deletions. Only the constant changes. This is a
+heuristic; it can fail for large $a>0$ and small $c$, where hubs dominate the
+average.
+\end{remark}
+
+% =====================================================================
+\subsection{Numerical verification}
+\label{app:localchecks}
+
+\texttt{scripts/check\_local\_limit.py} runs no new simulation and performs these
+checks.
+\begin{enumerate}
+\item \Cref{eq:p0-age} agrees with~\eqref{eq:p0-pl} and~\eqref{eq:p0-exp}, and
+  \eqref{eq:p0-crit} with the truncated rate equation, to relative error
+  $\le10^{-15}$.
+\item At the closed-form threshold~\eqref{eq:kummer}, the spectral radius of the
+  discretised operator of \cref{prop:kernel} at $c=10^8$ is $1$ up to $2\cdot10^{-7}$. The
+  linearisation of~\eqref{eq:functional} agrees with that operator (unit test).
+\item For all 160 simulated configurations with $a=0$ at $n=3\cdot10^4$, the larger of $0$ and
+  the two bounds $\Delta$ differs from the mean simulated $\defic/n$ by at most
+  $0.0033$. For $\rho>1.2$ the survival probability $\zeta$ differs from the simulated
+  giant fraction by at most $0.0045$. Closer to the threshold the deviations reach
+  $0.021$, as expected from finite-size effects. No parameter is fitted.
+\end{enumerate}
+The agreement also supports the unproved parts: assumption~\eqref{eq:LL} for
+finite $c$, $|C_1|/n\to\zeta$, and the sharpness of the bounds $\Delta$.
+\todo{Threshold sweeps: (i) $\lambda=\Lambda n^{-1/m}$ for $m=2,3$, $c=n^2$, comparing
+$\Prob(\niso=0)$ and $\Prob(\text{perfect matching})$ with~\eqref{eq:gap};
+(ii) $\lambda=0$, $m=2$, $c\in[10,14]$, to locate $c^*(2)$; (iii) $\lambda/m$ around
+$f_c$ of \cref{tab:fc}.}

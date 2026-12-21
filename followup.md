@@ -41,14 +41,18 @@ spad/
   graph.py        DynamicGraph: adjacency sets + edge list with O(1) random edge / removal,
                   degree histogram, max degree, isolated count, check_consistency()
   kernels.py      ShiftedPreferentialAttachment, UniformDeletion, DegreeSumDeletion (+ make_deletion_kernel)
+  local_limit.py  analytic predictions from the local (tree) limit, a = 0: p_0, giant threshold/fraction,
+                  matching bounds, critical shift c* (needs scipy, mpmath; NOT imported by spad/__init__)
   model.py        SPADModel (initialise/step/run with optional callback), SPADResult, RunStats
   matching.py     maximum_matching (leaf rule + networkx blossom per component), has_perfect_matching
   metrics.py      compute_metrics -> GraphMetrics; degree_distribution; component_sizes
   experiments.py  run_once, run_replicates, sweep (optional multiprocessing), write_csv
 tests/test_spad.py   25 tests (all passing when last run)
+tests/test_local_limit.py   14 tests of the analytic predictions (no simulation)
 examples/quickstart.py   usage examples (NOT executed by the assistant)
 scripts/run_overnight.py   big resumable experiment runner (NOT executed by the assistant; only a --dry-run)
 scripts/check_meanfield.py numerical checks of the appendix formulas + comparison with results/ (fast, no simulation)
+scripts/check_local_limit.py numerical checks of appendix app:local + comparison with results/ (~1.5 min, no simulation)
 report/          LaTeX report (LNCS), one folder per section; build with latexmk -pdf main.tex
 plotting/
   data.py         load runs.jsonl / runs.csv, derived quantities, aggregation (mean +- s.e.m. over replicates)
@@ -87,6 +91,7 @@ Not done / next steps:
 - [x] Mean-field rate equations and limiting degree distribution for a = 0 (see §6, report appendix); isolated fraction compared with simulations.
 - [x] Simulated degree CCDFs vs mean-field CCDF (m=2, c=0, a=0, n=30k): visual agreement in all regimes, no fit (see review_2026-12-18.md). Still to do: quantitative tail-exponent fit; mean-field closure for a != 0.
 - [ ] Isolated-vertex threshold: choose the scaling of `q(n)` and/or `c(n)`; plot expected number of isolated vertices vs the parameter for several `n` (finite-size scaling).
+- [x] Theory of the giant component and matchings for a = 0 (report appendix `app:local`, see §6); matches all stored a = 0 runs at n = 30k. Threshold sweeps listed in the last \todo of that appendix are for the user to run.
 - [ ] Giant-component threshold; compare with the configuration-model null model (Molloy–Reed on the simulated degree sequence).
 - [ ] Perfect-matching threshold vs the isolated-vertex threshold (H3). Empirical at lam=0: m=2 needs c ~ 2 log n, m=3 has a PM for every c >= 1 but not for c = 0 (review_2026-12-18.md; double-check m=3, c=0).
 - [ ] Condensation under a=-1, c=0 (one vertex holds ~89% of edges at n=30k, m=2, lam/m=0.75): characterise (max degree Theta(n)?).
@@ -105,6 +110,13 @@ Not done / next steps:
 - Tail: power law with `gamma = 1 + 1/(alpha-beta)` iff `m(m-lam) > lam*A` (i.e. `m(1-f)(1-2f) > f c`, `f = lam/m`); exponential `(alpha/beta)^k k^(c-1-1/(beta-alpha))` otherwise; stretched exponential at equality. `gamma > 3 + c/m` whenever `lam > 0`.
 - Small `lam`: `p_0 ~ K_{m,c} lam^m`; heuristic isolated-vertex threshold at `lam(n) ~ n^(-1/m)` for any shift (first-moment, unproven; needs a dedicated sweep).
 - Mean-field `p_0` matches the simulated isolated fraction (a = 0) of both overnight sweeps: max |diff| 0.004 over 130 configurations at n = 30,000, median 0.6 s.e.m. This explains why the five large shifts of `night_06_12` look alike (all near the `c -> inf` limit).
+
+**Local limit (a = 0), `report/appendix/local_limit.tex`, checked by `python scripts/check_local_limit.py`:**
+- Status of the claims: rigorous for uniform attachment (`c(n)/n -> inf`) given local convergence, whose routine moment proof is only indicated; for smaller `c` local convergence is a mean-field-type assumption. `|C1|/n -> zeta` above the threshold and matching thresholds at `c > c*` are conjectures. The window proposition is a proof sketch.
+- Degree = birth-death-immigration process in log-time; gives `p_0` in all regimes, including `alpha = beta` (Tricomi U).
+- Giant component iff spectral radius of an explicit operator > 1. `c -> inf`: closed form (zero of a 1F1), `f_c` = 0.7021, 0.8484, 0.9080, 0.9555 for m = 2, 3, 4, 6; `f_c` grows as `c` falls; for `c = 0` numerically supercritical for every `lam < m`.
+- Matching: at `lam = 0` a linear number of vertices is unmatched iff `c < c*(m)` ("if" from a bound, "only if" conjectured), `c*(2) = 12.04`, `c*(3) = 0.36`, none for m = 4, 6. Explains the m = 3 jump between c = 0 and c = 1. Prediction: m = 2, `c = log n` gets perfect matchings only for n > 1.7e5.
+- H3 refined: for m >= 3 and `c > c*` isolated vertices are the only bounded obstruction in the window `lam ~ n^(-1/m)`; for m = 2 infinitely many obstructions share that scale, so P(PM) stays strictly below P(no isolated vertex).
 - Not done: `a != 0` (equation does not close; needs a neighbour-degree closure), comparison of `gamma` with simulated CCDFs.
 
 **Original notes (kept for reference):**
@@ -121,6 +133,7 @@ Not done / next steps:
 - Shifted PA: degree exponent `3 + δ/m` (van der Hofstad, vol. 1). Giant component for affine attachment `f(k)=γk+β`, `0<β≤1`: exists iff `γ ≥ 1/2` or `β > (1/2−γ)²/(1−γ)` (Dereich–Mörters 2013). In that model out-degree is random (can be 0), which produces isolated vertices; CLT for their number: Betken (arXiv:1910.02668).
 - Uniform removal of old links in growing PA: Dorogovtsev & Mendes, EPL 52, 33 (2000) and PRE 63, 056125 (2001) (mean-field). Cooper–Frieze–Vera (2004): random vertex deletion plus edge deletion; power law for small edge-deletion rate. Wu et al. (J. Appl. Probab. 46, 2009) and Deijfen–Lindholm (Physica A 388, 2009): edge deletion with a critical rate above which the tail becomes exponential (critical value depends on the model). Constantino & Saa (arXiv:2602.18892, 2026): uniform vs node-based edge deletion, mean-field solution with stretched-exponential law at the critical point — closest to SPAD. Budnick–Biham–Katzav (2025): *node* deletion (random and preferential).
 - Matchings in PA: perfect matching a.a.s. for `m ≥ 1260`, none a.a.s. for `m = 2` although no vertex is isolated; threshold open (Frieze, Pérez-Giménez, Prałat, Reiniger, arXiv:1610.07988). So H3 cannot assume "min degree ≥ 1 ⇒ perfect matching".
+- Uniform attachment: perfect matching whp for m >= 5, Hamiltonian for m >= 13 (Acan, arXiv:1908.03659). Percolation on PA models: threshold = 1/spectral radius of the local limit (Hazra, van der Hofstad, Ray, arXiv:2312.14085). Matching numbers converge under local convergence (Bordenave, Lelarge, Salez, PTRF 2013). Checked on 2026-12-21 from abstracts/search results only.
 - Molloy–Reed is a theorem for random graphs with a given degree sequence under regularity conditions (asymptotic, `n→∞`; Janson–Luczak weaken the conditions). For SPAD it is only a heuristic; use it via a configuration-model null model.
 - Books recommended by the supervisor: Newman, *Networks* (2nd ed., 2018: Ch. 11 random graphs, 12 configuration model, 13 network formation, 15 percolation); Dorogovtsev & Mendes, *Evolution of Networks* (2003) and *The Nature of Complex Networks* (2022) (equilibrium vs non-equilibrium networks; ER and configuration model are "equilibrium"). Chapter pointers come from tables of contents only; contents not checked.
 
@@ -162,6 +175,8 @@ print(compute_metrics(g).to_dict())
 ```
 
 ## 9. Changelog
+
+- v0.10.0: added `report/appendix/local_limit.tex` (giant component, matchings, refined H3), `spad/local_limit.py`, `scripts/check_local_limit.py`, `tests/test_local_limit.py`, `experiment_interpretations/local_limit_2026-12-21.csv` (predictions vs stored runs) and 4 references. No simulation was run.
 
 - v0.9.0: added appendix `report/appendix/deep_generative.tex` (SPAD vs deep generative graph models, incl. transformers) with 6 new references; rule 5 keeps it out of the talks and main results.
 
