@@ -57,11 +57,11 @@
     \node[star,star points=5,star point ratio=2.3,fill=xmasgold,inner sep=1.6pt] at (r) {};
   \end{tikzpicture}}
 
-\title{Networks that grow\dots\ and forget}
-\subtitle{Preferential attachment with edge deletion}
+\title{Phase Transitions and Isolated Vertices in Dynamic Social Networks}
+\subtitle{A Shifted Preferential Attachment Model with Edge Deletion}
 \author{Sergi Guimer\`a Roig}
-\institute{Complex and Social Networks, MIRI -- UPC}
-\date{Last seminar before Christmas, 2026}
+\institute{Complex and Social Networks, MIRI -- FIB}
+\date{December, 2026}
 
 \begin{document}
 
@@ -92,11 +92,11 @@
   \end{columns}
   \pause
   \punch{But in real life, people also lose friends.\\
-  \normalsize\color{ink}Do ER-style thresholds show up if PA can forget edges?}
+  \normalsize\color{ink}Do ER-style thresholds show up if PA is flattened and can forget edges?}
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}{The model, in one time step}
+\begin{frame}{The SPAD way}
   \begin{columns}[c]
     \column{0.45\textwidth}
     \centering
@@ -126,7 +126,7 @@
         picked $\propto (d_u+d_v)^{a}$
     \end{enumerate}
     \vspace{0.8em}
-    \uncover<4->{\small Three knobs:\\[0.2em]
+    \uncover<4->{\small Three remarks:\\[0.2em]
     \begin{tabular}{@{}ll@{}}
       $c$ & \emph{shift}: $0$ = pure PA, $\infty$ = uniform \\
       $\lambda$ & how forgetful \\
@@ -137,6 +137,7 @@
 
 % ---------------------------------------------------------------------
 \begin{frame}{One equation to rule them all ($a=0$)}
+%% can you add one liner explaining alpha and beta and add brackets on top of the equation saying what is each addition substraction: f.i. for alpha multiplying you have the ones that come from k-1 minus the ones that are already k
   \centering
   $p_k$ = fraction of vertices with $k$ edges. Just count what flows in and out:
   \[
@@ -148,15 +149,18 @@
     \underbrace{\mathbf 1\{k=m\}}_{\text{newcomer}}
   \]
   \pause
-  \punch{It can be solved exactly!\\
-  \normalsize\color{ink}generating function $\to$ first-order ODE $\to$ hypergeometric functions}
-  \pause
+  %% IDK if I would add this and then saying mean field and simulations
+  % \punch{It can be solved exactly!\\
+  %\normalsize\color{ink}generating function $\to$ first-order ODE $\to$ hypergeometric functions}
+  %\pause
   \vspace{0.3em}
   {\small\color{gray}Mean field, not a proof. Checked against 13\,200 simulations.}
 \end{frame}
 
 % ---------------------------------------------------------------------
 \begin{frame}{Forgetting kills the power law}
+%% For first image gamma should be explained or removed
+%% I think the second image is difficult to explain --> change/modify/eliminate
   \begin{columns}[T]
     \column{0.5\textwidth}
     \includegraphics[width=\linewidth]{degree_ccdf.png}
@@ -170,10 +174,11 @@
 
 % ---------------------------------------------------------------------
 \begin{frame}{Some people always end up alone}
+% i do NOT think that c=n is enough to call it almost uniform attachment
   \centering
   \includegraphics[width=0.78\linewidth]{isolated_meanfield.png}
   \pause
-  \punch{Any $\lambda>0$: a fixed fraction is isolated, whatever the shift.}
+  \punch{Any $\lambda>0$: a fixed fraction is isolated, whatever the shift.} %% I do not think this is true. for c=0 or high deletion intensity it is
   \pause
   \vspace{-0.4em}
   {\normalsize So a threshold needs $\lambda\to0$. Back-of-the-envelope: \alert{$\lambda(n)\approx n^{-1/m}$}.}
@@ -181,6 +186,7 @@
 
 % ---------------------------------------------------------------------
 \begin{frame}{Hubs hold everything together}
+%% IDK about this, maybe rephrase
   \begin{columns}[c]
     \column{0.55\textwidth}
     \includegraphics[width=\linewidth]{giant_mean_degree_one.png}
@@ -204,12 +210,13 @@
   \centering
   \includegraphics[width=0.82\linewidth]{matching_no_deletion.png}
   \pause
-  \punch{No deletion, nobody alone, and still no perfect matching\dots\\
+  \punch{No deletion, nobody alone, and still no perfect matching\dots\\ %% here maybe I would add a visual clue that this happens because there is some sort of hub connected to low degree vertices, so more than one depend on the same vertex to form a pair and then both can not get the pair at the same time
   \normalsize\color{ink}\dots unless the shift is large enough ($c\approx 2\log n$ for $m=2$)}
 \end{frame}
 
 % ---------------------------------------------------------------------
 \begin{frame}{Plot twist: one vertex takes it all}
+% I think this is quite the expected due to the preferential attachment, maybe I would remove this slide and add one with the deficiency vs isolated trying to understand the regions that forms
   \begin{columns}[c]
     \column{0.55\textwidth}
     \includegraphics[width=\linewidth]{condensation.png}
@@ -228,6 +235,7 @@
 
 % ---------------------------------------------------------------------
 \begin{frame}{To sum up}
+% modify accordingly
   \begin{itemize}
     \setlength{\itemsep}{0.7em}
     \item<1-> Forgetting edges $\Rightarrow$ power law becomes exponential
