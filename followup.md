@@ -165,7 +165,7 @@ print(compute_metrics(g).to_dict())
 
 - v0.9.0: added appendix `report/appendix/deep_generative.tex` (SPAD vs deep generative graph models, incl. transformers) with 6 new references; rule 5 keeps it out of the talks and main results.
 
-- v0.8.0: review of all current results (`experiment_interpretations/review_2026-12-18.md`); `presentations/2026-12_math_seminar/` (Beamer deck for a 5-10 min talk, figure script, speaker notes); added matplotlib, pandas, scipy, mpmath to requirements.
+- v0.8.0: review of all current results (`experiment_interpretations/review_2026-12-18.md`); `presentations/2026-12_math_seminar/` (Beamer deck for an informal 5-6 min talk, figure script, mock script); added matplotlib, pandas, scipy, mpmath to requirements.
 - v0.7.0: added `report/` (LaTeX, LNCS) with introduction, methodology and mean-field appendix; added `scripts/check_meanfield.py`; theory notes in §6 verified for a = 0.
 - v0.6.0: added two alternative Molloy–Reed scatter encodings: color by `m` or by deletion intensity `λ/m`, with panels for deletion exponent `a`.
 - v0.5.0: added written interpretations and provenance notes for the two completed overnight experiments under `experiment_interpretations/`; recorded their completion and outputs here.

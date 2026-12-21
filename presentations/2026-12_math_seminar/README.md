@@ -47,7 +47,7 @@ right. [click] Any deletion gives a positive fraction of isolated vertices, but 
 for small λ it behaves like K λ^m, where K is just a constant depending on m and c. The power m is
 because a vertex must lose all of its first m edges. [click] Now let λ shrink with n. The expected
 number of isolated vertices is about n K λ^m, and it drops below one, the dashed line, when λ is
-about n^(−1/m). That's our candidate threshold."
+about n^(−1/m)."
 
 **7. Having friends is not enough (50 s).**
 "Perfect matchings without any deletion, so everyone has at least two friends. For m = 2 and
