@@ -1,6 +1,6 @@
-# Informal short talk (5–10 min), last seminar before Christmas 2026
+# Informal short talk (5–6 min), last seminar before Christmas 2026
 
-- `slides.pdf` — the deck (16:9, 10 slides + 4 backup slides; slides build up step by step,
+- `slides.pdf` — the deck (16:9, 9 slides + 6 backup slides; slides build up step by step,
   so the PDF has more pages than slides). For a printable version without the step-by-step reveals, add
   `handout` to the `\documentclass` options.
 - `slides.tex` — Beamer source. Build: `latexmk -pdf slides.tex` (in this folder).
@@ -8,93 +8,63 @@
   (run from the repository root: `python presentations/2026-12_math_seminar/make_figures.py`).
   It runs no simulation; the mean-field curves come from `scripts/check_meanfield.py`.
 
-## Mock script (what to say, about 8 minutes)
+## Mock script (what to say, about 5–6 minutes)
 
 A draft to adapt, not to read word for word. `[click]` marks a step on the slide.
 
-**1. Title (20 s).**
-"Hi everyone. Since it's the last seminar before Christmas, I'll keep it light. I'll show you a
-random graph model I'm working on for my Complex and Social Networks project. And yes, that's a
-Christmas tree, and yes, it is a tree."
+**1. Title (15 s).**
+"Hi everyone. Last seminar before Christmas, so I'll keep it light: a random graph model I'm
+working on for my networks project. And yes, that's a Christmas tree, and yes, it is a tree."
 
-**2. Two famous random graphs (50 s).**
-"You all know Erdős–Rényi. Its nicest feature is its sharp thresholds: around p = log n / n the
-isolated vertices disappear, and at exactly the same moment a perfect matching shows up.
-[click] Then there is preferential attachment, the Barabási–Albert model: every newcomer brings
-m edges and prefers popular vertices, so the rich get richer and you get a power law with
-exponent 3. Since everyone arrives with m friends, nobody is ever alone, so there is no
-isolated-vertex threshold to talk about.
-[click] But in real social networks people also lose friends. So my question is: if we flatten
-the preferential attachment a bit and let the network forget edges, do ER-style thresholds come back?"
+**2. Two famous random graphs (40 s).**
+"Erdős–Rényi has beautiful sharp thresholds: around p = log n / n the isolated vertices disappear,
+and at the same moment a perfect matching appears. [click] Preferential attachment: newcomers
+bring m edges and prefer popular vertices, so you get a power law. But everyone arrives with m
+friends, so nobody is ever alone. [click] Real people also lose friends. So: if we flatten the
+attachment and let the network forget edges, do ER-style thresholds come back?"
 
-**3. The SPAD way (50 s).**
-"Here is one time step. [click] First a new vertex arrives and makes m friends, each chosen with
-probability proportional to its degree plus a shift c. [click] Then the network forgets: on
-average λ edges disappear, and an edge is picked with probability proportional to the sum of its
-endpoints' degrees to the power a. [click] So there are three knobs. c goes from pure
-preferential attachment, c = 0, to uniform attachment when c is huge. λ says how forgetful the
-network is. a says who forgets: positive a hits edges between hubs, negative a hits edges between
-loners. A vertex that loses all its edges stays in the network, and if c > 0 it can be picked again."
+**3. The SPAD way (40 s).**
+"One step: [click] a newcomer makes m friends, chosen proportionally to degree plus a shift c;
+[click] then on average λ edges are forgotten, picked proportionally to (d_u + d_v)^a.
+[click] So: c goes from pure preferential attachment to uniform, λ is how forgetful the network
+is, and a says who forgets, hubs or loners."
 
-**4. One equation (60 s).**
-"For uniform deletion, a = 0, we can write a rate equation for p_k, the fraction of vertices of
-degree k. Just count flows. A vertex enters degree k from k − 1 when it gains an edge, and leaves
-upwards when it gains one more. It also enters from k + 1 when it loses an edge, and leaves
-downwards when it loses one. And every step one newcomer arrives with degree m.
-[click] α is the attachment rate: m new edges spread over the total weight, degrees plus shifts.
-β is the deletion rate: λ deleted edges spread over the m − λ edges per vertex.
-[click] This is mean field, not a theorem, but we checked it against 13,200 simulations."
+**4. One equation (40 s).**
+"For uniform deletion we can count flows into and out of degree k: you arrive from k − 1 by
+gaining a friend, from k + 1 by losing one, you leave k either way, and newcomers start at m.
+α and β are just the attachment and deletion rates; they're in the backup if anyone asks.
+[click] It's a mean-field equation, and we checked it against 13,200 simulations."
 
-**5. Forgetting kills the power law (60 s).**
-"Here is the degree distribution on a log–log plot. A straight line means a power law, and γ is
-its steepness: the bigger γ, the fewer big hubs. [click] With no deletion we get the BA
-value, 3. Deleting edges makes it steeper. Past λ/m = 1/2 the straight line bends down: the tail
-becomes exponential. [click] The dots are simulations and the lines are the theory, and nothing
-is fitted."
+**5. Forgetting kills the power law (45 s).**
+"Log–log degree distribution, uniform deletion. A straight line is a power law; γ is its
+steepness. [click] No deletion gives the BA value, 3. More deletion makes it steeper, and past
+λ/m = 1/2 it isn't a power law any more. [click] Dots are simulations, lines are theory, nothing
+fitted."
 
-**6. Some people end up alone (70 s).**
-"Now the isolated vertices, on a log scale. Left: pure preferential attachment. Right: a shift
-much larger than any degree, so attachment is basically uniform. [click] The theory says that any
-λ > 0 gives a positive fraction of isolated vertices, whatever the shift. But that fraction can
-be tiny: for small λ it behaves like λ^m, because a vertex has to lose all of its m first edges.
-[click] The dashed line is one vertex out of 30,000. Below it you don't expect to see a single
-isolated vertex. For example, for m = 6 at λ/m = 0.25 the simulations found none, and the theory
-predicts about 0.04 vertices. So the threshold lives where n λ^m is of order one, which means
-λ about n^(−1/m). That's a back-of-the-envelope argument; I haven't tested it yet."
+**6. Some people end up alone (50 s).**
+"Isolated vertices, log scale: pure preferential attachment on the left, a huge shift on the
+right. [click] Any deletion gives a positive fraction of isolated vertices, but it can be tiny,
+like λ^m, since a vertex must lose all of its first m edges. [click] Below the dashed line you
+expect less than one isolated vertex in the whole network. That's where the threshold should be:
+λ around n^(−1/m)."
 
-**7. Same average degree, different fate (60 s).**
-"Here all four curves have the same average degree, exactly 1, which for Erdős–Rényi is the
-critical point. [click] With c = 0 we have hubs, and the largest component keeps about 40 % of the
-vertices. With a larger shift there are no hubs, and the largest component shrinks as n grows.
-[click] Funnily enough, the configuration-model rule ⟨k²⟩/⟨k⟩ > 2, the numbers on the curves,
-gets the right side in all four cases, even though our graph is not a configuration model."
+**7. Having friends is not enough (45 s).**
+"Perfect matchings without any deletion, so everyone has at least two friends. For m = 2 and
+small shifts: never. [click] Why? Many vertices only know the same few hubs: three vertices that
+only know the same two hubs, so one stays single. [click] A bigger shift spreads the edges out,
+and for m = 2 the perfect matching appears around c ≈ 2 log n."
 
-**8. Having friends is not enough (60 s).**
-"Now perfect matchings, with no deletion at all, so everyone has at least two friends. For m = 2
-and small shifts we never found a perfect matching, consistent with a result of Frieze and
-coauthors for pure preferential attachment. [click] Here's why: many young vertices only know the
-same few hubs. Three vertices that only know the same two hubs: one of them has to stay single.
-[click] The shift spreads the edges out, so fewer vertices share the same hubs, and for m = 2 a
-perfect matching appears around c ≈ 2 log n."
+**8. Where does the matching fail? (45 s).**
+"Each dot is a network: isolated vertices against unmatched vertices. On the diagonal, only the
+isolated vertices are unmatched, like in ER. With a large shift we're just above it.
+[click] With small shifts new regions appear: on the left, hubs blocking the matching; at the top,
+anti-preferential deletion builds one giant star and almost nobody gets matched."
 
-**9. Where does the matching fail? (60 s).**
-"Every dot is one simulated network: on the x-axis the fraction of isolated vertices, on the y-axis
-the fraction of vertices left unmatched. On the diagonal, the only unmatched vertices would be the
-isolated ones, as in ER. With a large shift we sit just above the diagonal: isolated vertices plus
-a little bit. [click] Add the small shifts and you get new regions: on the left, networks with
-almost no isolated vertices that still can't be matched, which are the hubs from the last slide.
-And at the top, anti-preferential deletion with c = 0 makes one giant star that holds almost all the
-edges, so almost nobody can be matched."
+**9. Thanks (10 s).**
+"That's it. Thank you, Merry Christmas, and ideas, comments or proofs are the best presents."
 
-**10. To sum up (40 s).**
-"So: [click] forgetting edges makes the tail steeper and eventually kills the power law; [click]
-with deletion there are always some isolated vertices, so to make them disappear the deletion rate
-has to shrink with n, roughly like n^(−1/m); [click] and hubs keep the network connected but block
-perfect matchings. [click] That's it. Merry Christmas! Any ideas, comments or proofs are the best
-presents."
-
-Backup slides: when the tail is a power law (phase diagram), the giant star (a = −1),
-the simulation grid, and the formulas.
+Backup slides: giant component at mean degree 1, power-law phase diagram, the giant star
+(a = −1), what α and β mean, the simulation grid, and the formulas.
 
 ## Caveats to say if asked
 

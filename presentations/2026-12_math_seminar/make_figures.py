@@ -104,7 +104,7 @@ def fig_degree():
     ax.set_xlabel("degree $k$")
     ax.set_ylabel(r"$P(\deg \geq k)$")
     ax.legend(fontsize=10.5, loc="lower left")
-    ax.set_title("$m=2$, $c=0$: dots simulation, lines mean field", color=TXT, fontsize=12)
+    ax.set_title("$m=2$, $c=0$, uniform deletion ($a=0$)", color=TXT, fontsize=12)
     fig.savefig(OUT / "degree_ccdf.png")
     plt.close(fig)
 

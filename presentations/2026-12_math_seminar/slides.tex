@@ -1,5 +1,5 @@
 % =====================================================================
-%  SPAD -- informal short talk (5-10 min), last seminar before Christmas
+%  SPAD -- informal short talk (5-6 min), last seminar before Christmas
 %  Build (from this folder):  latexmk -pdf slides.tex
 %  Figures: python presentations/2026-12_math_seminar/make_figures.py (from repo root)
 % =====================================================================
@@ -149,18 +149,11 @@
     \;+\;
     \underbrace{\mathbf 1\{k=m\}}_{\text{newcomer}}
   \]
-  \pause
-  \vspace{0.2em}
-  {\small
-  \begin{tabular}{@{}r@{\quad}l@{}}
-    $\alpha=\dfrac{m}{2(m-\lambda)+c}$ & $m$ new edges, shared over the total weight (degrees $+$ shifts)\\[1.1em]
-    $\beta=\dfrac{\lambda}{m-\lambda}$ & $\lambda$ deleted edges, shared over the $m-\lambda$ edges per vertex
-  \end{tabular}}\par
   % \punch{It can be solved exactly!\\
   %\normalsize\color{ink}generating function $\to$ first-order ODE $\to$ hypergeometric functions}
   \pause
   \vspace{0.6em}
-  {\small\color{gray}Mean field, not a proof. Checked against 13\,200 simulations.}
+  {\small\color{gray}Mean-field equation, checked against 13\,200 simulations.}
 \end{frame}
 
 % ---------------------------------------------------------------------
@@ -175,7 +168,7 @@
     \pause
     \begin{itemize}
       \item No deletion: $\gamma=3$ (BA)
-      \item More deletion: steeper\dots
+      \item More (uniform, $a=0$) deletion: steeper\dots
       \item \dots and past $\lambda/m=\tfrac12$: no power law at all
     \end{itemize}
     \pause
@@ -195,26 +188,6 @@
   \vspace{-0.6em}
   {\normalsize Below the dashed line we expect less than one isolated vertex:
   that is where a threshold lives, \alert{$\lambda(n)\approx n^{-1/m}$}.}
-\end{frame}
-
-% ---------------------------------------------------------------------
-\begin{frame}{Same average degree, different fate}
-  \begin{columns}[c]
-    \column{0.55\textwidth}
-    \includegraphics[width=\linewidth]{giant_mean_degree_one.png}
-    \column{0.45\textwidth}
-    All four curves: average degree $=1$\\
-    {\small\color{gray}(for ER this is exactly the critical point)}
-    \pause
-    \begin{itemize}
-      \item $c=0$, hubs: the largest component keeps $\approx40\%$ of the vertices
-      \item Larger shift, no hubs: it shrinks as $n$ grows
-    \end{itemize}
-    \pause
-    \vspace{0.4em}
-    {\small The configuration-model rule $\langle k^2\rangle/\langle k\rangle>2$
-    (numbers on the curves) picks the right side in all four cases.}
-  \end{columns}
 \end{frame}
 
 % ---------------------------------------------------------------------
@@ -265,28 +238,34 @@
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}{To sum up}
-  \begin{itemize}
-    \setlength{\itemsep}{0.7em}
-    \item<1-> Forgetting edges makes the tail steeper, and eventually not a power law at all
-    \item<2-> With deletion some vertices are always isolated;\\
-      to get rid of them, $\lambda$ must shrink with $n$ (about $n^{-1/m}$)
-    \item<3-> Hubs keep the network connected\dots\ but block perfect matchings
-  \end{itemize}
-  \vspace{0.8em}
-  \uncover<4->{
-  \begin{columns}[c]
-    \column{0.62\textwidth}
-    \centering
-    {\LARGE\color{xmasred} Merry Christmas!}\\[0.5em]
-    {\normalsize Ideas, comments and proofs are the best presents.}
-    \column{0.3\textwidth}
-    \centering\xmastree[0.7]
-  \end{columns}}
+\begin{frame}
+  \centering
+  \vspace{1.5em}
+  {\LARGE\color{xmasred} Thank you, and Merry Christmas!}\\[1.2em]
+  \xmastree[1.1]\\[1em]
+  {\normalsize Ideas, comments and proofs are the best presents.}
 \end{frame}
 
 % =====================================================================
 \appendix
+% ---------------------------------------------------------------------
+\begin{frame}{Backup: same average degree, different fate}
+  \begin{columns}[c]
+    \column{0.55\textwidth}
+    \includegraphics[width=\linewidth]{giant_mean_degree_one.png}
+    \column{0.45\textwidth}
+    All four curves: average degree $=1$\\
+    {\small\color{gray}(for ER this is exactly the critical point)}
+    \begin{itemize}
+      \item $c=0$, hubs: the largest component keeps $\approx40\%$ of the vertices
+      \item Larger shift, no hubs: it shrinks as $n$ grows
+    \end{itemize}
+    \vspace{0.4em}
+    {\small The configuration-model rule $\langle k^2\rangle/\langle k\rangle>2$
+    (numbers on the curves) picks the right side in all four cases.}
+  \end{columns}
+\end{frame}
+
 \begin{frame}{Backup: when is the tail a power law?}
   \centering
   \includegraphics[width=0.6\linewidth]{tail_phase_diagram.png}\\
@@ -327,9 +306,17 @@
   Exact samplers (25 unit tests) and exact maximum matchings (leaf reduction + blossom).
 \end{frame}
 
+\begin{frame}{Backup: what $\alpha$ and $\beta$ mean}
+  \centering
+  \begin{tabular}{@{}r@{\quad}l@{}}
+    $\alpha=\dfrac{m}{2(m-\lambda)+c}$ & $m$ new edges, shared over the total weight (degrees $+$ shifts)\\[1.1em]
+    $\beta=\dfrac{\lambda}{m-\lambda}$ & $\lambda$ deleted edges, shared over the $m-\lambda$ edges per vertex
+  \end{tabular}
+\end{frame}
+
 \begin{frame}{Backup: the formulas}
   \small
-  $\alpha=\dfrac{m}{2(m-\lambda)+c}$, \quad $\beta=\dfrac{\lambda}{m-\lambda}$, \quad $f=\lambda/m$.
+  $f=\lambda/m$.
   \begin{itemize}
     \setlength{\itemsep}{0.5em}
     \item Power law iff $\alpha>\beta \iff m(1-f)(1-2f)>f\,c$, with
