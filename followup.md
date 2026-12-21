@@ -5,7 +5,7 @@
 > 2. **Do not run experiments, benchmarks or long simulations yourself.** The user runs them. Running the unit tests (`pytest -q`) is fine.
 > 3. Do not invent literature results. Anything marked *(unverified)* below must be checked before it goes into the paper.
 > 4. Keep the code modular; every new metric goes in `spad/metrics.py` (or a new module) with a test in `tests/`.
-5. **Deep generative models appendix** (`report/appendix/deep_generative.tex`, `\label{app:deepgen}`): a *small* side appendix comparing SPAD with learned graph generators (GraphRNN, NetGAN, DiGress, transformer-based G2PT and AutoGraph). Keep it **out of the presentations and out of the main results** (results, discussion, conclusions, abstract, figures). At most one pointer sentence from the discussion. It reports no experiments; the proposed benchmark experiment in it is optional and not to be run by the assistant.
+5. **Deep generative models appendix** (`report/appendix/deep_generative.tex`, `\label{app:deepgen}`): a *small* side appendix comparing SPAD with learned graph generators (GraphRNN, NetGAN, DiGress, transformer-based G2PT and AutoGraph). Keep it **out of the presentations and out of the main results** (results, discussion, conclusions, abstract, figures). At most one pointer sentence from the discussion. It says explicitly that these models are out of the scope of this work and that experiments with them are future work; it reports no experiments and none are to be run.
 
 ## 1. Project
 
@@ -93,7 +93,7 @@ Not done / next steps:
 - [ ] Ablations and baselines (ER, uniform attachment, BA) — BA/uniform attachment are SPAD with `c=0` / large `c`, `q=0`; ER needs a separate generator.
 - [ ] SNAP comparison (choose dataset; KS distance on degree distributions; report clustering mismatch honestly).
 - [ ] Time-series callbacks (use `SPADModel.run(callback=..., every=...)`) if dynamics are needed.
-- [ ] Appendix `app:deepgen` (SPAD vs deep generative models, incl. transformers): first draft written (families, comparison table, why learned generators cannot test thresholds, optional benchmark experiment not run). To do: decide whether to keep §C.3 (proposed experiment), optionally one pointer sentence in the discussion, compile check (LaTeX not installed in the assistant's container). Not in the talks or the main results (rule 5).
+- [ ] Appendix `app:deepgen` (SPAD vs deep generative models, incl. transformers): draft written: states that deep generative models are out of scope and experiments are future work; outlines the families and their differences from SPAD (comparison table, why learned generators cannot test thresholds); last subsection = future work (benchmark idea, not to be run). To do: optionally one pointer sentence in the discussion, compile check (LaTeX not installed in the assistant's container). Not in the talks or the main results (rule 5).
 - [x] Open question for the supervisor: confirm the model details of §2 (clique start, distinct targets by successive sampling, deletion after growth in the same step).
 
 ## 6. Theory notes

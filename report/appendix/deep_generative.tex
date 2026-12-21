@@ -8,12 +8,15 @@
 \section{Comparison with Deep Generative Models of Graphs}
 \label{app:deepgen}
 
+Deep generative models of graphs are not within the scope of this work, and we
+did not run experiments with them; a comparison with \SPAD{} is left for future
+work (\cref{app:deepgen:future}). This appendix only outlines the main
+architectures and how they differ from \SPAD{}.
+
 \SPAD{} is a \emph{mechanistic} random-graph model: it states how a network grows
 and loses edges, and it has a few interpretable parameters ($m$, $c$, $q$, $r$,
-$a$). A separate line of work in machine learning builds \emph{learned} graph
-generators: a neural network is fitted to a dataset of graphs and then samples new
-graphs that resemble them. This appendix places \SPAD{} relative to that work. It
-reports no experiments.
+$a$). Deep generative models are \emph{learned}: a neural network is fitted to a
+dataset of graphs and then samples new graphs that resemble them.
 
 \subsection{Main families}
 \label{app:deepgen:families}
@@ -98,16 +101,13 @@ strongly on the choice of kernel and its parameters. The quantities we study
 (the number of isolated vertices, the matching deficiency, the size of the giant
 component) are not among the usual statistics.
 
-\subsection{A possible experiment (not carried out)}
-\label{app:deepgen:experiment}
+\subsection{Future work}
+\label{app:deepgen:future}
 
-\SPAD{} could serve as a benchmark for learned generators: train one model (for
-example AutoGraph, which scales linearly in the number of edges) on \SPAD{}
-samples at a fixed $n$ and a fixed parameter setting, then compare generated and
-simulated graphs on the fraction of isolated vertices, the matching deficiency and
-the degree CCDF. A further test would train at one size and check whether the
-model still reproduces these quantities at a larger size, which would show whether
-it learned the mechanism or only the training graphs. We have not run this
-experiment and make no prediction about its outcome.
-\todo{Decide whether to keep this subsection or drop it; the experiment is out of
-scope for the course project.}
+An experimental comparison is left for future work. One option is to use \SPAD{}
+as a benchmark: train a learned generator (for example AutoGraph, whose cost is
+linear in the number of edges) on \SPAD{} samples at a fixed size and parameter
+setting, and compare generated and simulated graphs on the fraction of isolated
+vertices, the matching deficiency and the degree distribution. Training at one
+size and testing at a larger one would show whether the model captures the
+growth-and-deletion mechanism or only the training graphs.
