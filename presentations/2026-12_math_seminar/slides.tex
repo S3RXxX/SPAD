@@ -1,9 +1,9 @@
 % =====================================================================
-%  SPAD -- short talk (5-10 min) for mathematicians
+%  SPAD -- informal short talk (5-10 min), last seminar before Christmas
 %  Build (from this folder):  latexmk -pdf slides.tex
 %  Figures: python presentations/2026-12_math_seminar/make_figures.py (from repo root)
 % =====================================================================
-\documentclass[aspectratio=169,11pt]{beamer}
+\documentclass[aspectratio=169,12pt]{beamer}
 \usepackage{appendixnumberbeamer}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
@@ -11,15 +11,19 @@
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
 \graphicspath{{figures/}}
 
 \usetheme{default}
 \setbeamertemplate{navigation symbols}{}
 \setbeamertemplate{footline}{\hfill\scriptsize\color{gray}\insertframenumber\,/\,\inserttotalframenumber\hspace{1em}\vspace{0.6em}}
+\setbeamertemplate{itemize items}{\color{spadgreen}$\bullet$}
 \definecolor{spadblue}{HTML}{257DE0}
 \definecolor{spadorange}{HTML}{F47230}
 \definecolor{spadgreen}{HTML}{00B894}
+\definecolor{xmasred}{HTML}{EC4647}
+\definecolor{xmasgreen}{HTML}{008A17}
+\definecolor{xmasgold}{HTML}{F2A600}
 \definecolor{ink}{HTML}{191919}
 \setbeamercolor{frametitle}{fg=spadblue}
 \setbeamercolor{title}{fg=spadblue}
@@ -28,62 +32,74 @@
 \setbeamerfont{frametitle}{series=\bfseries}
 \setbeamercolor{block title}{fg=white,bg=spadblue}
 \setbeamercolor{block body}{bg=spadblue!6}
-\setbeamercolor{block title alerted}{fg=white,bg=spadorange}
-\setbeamercolor{block body alerted}{bg=spadorange!7}
 \setbeamercolor{alerted text}{fg=spadorange}
 
 \newcommand{\E}{\mathbb{E}}
-\newcommand{\take}[1]{\par\vspace{0.4em}{\color{spadorange}\bfseries Take-away:}~#1}
 
-\title{Isolated vertices and thresholds\\in a growing network that also loses edges}
-\subtitle{Shifted preferential attachment with edge deletion (\textsc{spad})}
+% one big sentence at the bottom of a slide
+\newcommand{\punch}[1]{\par\vspace{0.6em}\begin{center}\large\color{spadorange}#1\end{center}}
+
+% a Christmas tree that is (of course) a tree graph
+\newcommand{\xmastree}[1][1]{%
+  \begin{tikzpicture}[scale=#1,
+      o/.style={circle,inner sep=0pt,minimum size=5pt},
+      e/.style={xmasgreen,line width=1.2pt}]
+    \coordinate (r) at (0,2.2);
+    \foreach \x/\y [count=\i] in {-0.45/1.6,0.45/1.6} \coordinate (a\i) at (\x,\y);
+    \foreach \x/\y [count=\i] in {-0.8/1.0,-0.25/1.0,0.25/1.0,0.8/1.0} \coordinate (b\i) at (\x,\y);
+    \foreach \x/\y [count=\i] in {-1.15/0.4,-0.7/0.4,-0.35/0.4,0.0/0.4,0.35/0.4,0.7/0.4,1.15/0.4} \coordinate (c\i) at (\x,\y);
+    \draw[e] (r)--(a1) (r)--(a2) (a1)--(b1) (a1)--(b2) (a2)--(b3) (a2)--(b4)
+             (b1)--(c1) (b1)--(c2) (b2)--(c3) (b2)--(c4) (b3)--(c5) (b4)--(c6) (b4)--(c7);
+    \draw[brown!70!black,line width=3pt] (0,0.4)--(0,0.05);
+    \foreach \p/\c in {a1/xmasred,a2/spadblue,b1/xmasgold,b2/xmasred,b3/spadblue,b4/xmasgold,
+                       c1/xmasred,c2/spadblue,c3/xmasgold,c4/xmasred,c5/spadblue,c6/xmasred,c7/xmasgold}
+      \node[o,fill=\c] at (\p) {};
+    \node[star,star points=5,star point ratio=2.3,fill=xmasgold,inner sep=1.6pt] at (r) {};
+  \end{tikzpicture}}
+
+\title{Networks that grow\dots\ and forget}
+\subtitle{Preferential attachment with edge deletion}
 \author{Sergi Guimer\`a Roig}
 \institute{Complex and Social Networks, MIRI -- UPC}
-\date{Work in progress, December 2026}
+\date{Last seminar before Christmas, 2026}
 
 \begin{document}
 
 % ---------------------------------------------------------------------
 \begin{frame}
   \titlepage
-  \vspace{-1.5em}
-  \begin{center}\small\color{gray}
-  Goal of this talk: show what we know, and ask you what we should prove next.
-  \end{center}
+  \vspace{-1.2em}
+  \begin{center}\xmastree[0.75]\\[0.2em]
+  {\scriptsize\color{gray}(yes, it is a tree)}\end{center}
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}{The question}
+\begin{frame}{Two famous random graphs}
   \begin{columns}[T]
-    \column{0.5\textwidth}
-    \textbf{Erd\H{o}s--R\'enyi $G(n,p)$} (static)
+    \column{0.48\textwidth}
+    \textbf{Erd\H{o}s--R\'enyi}\\[0.3em]
     \begin{itemize}
-      \item $p=(\log n + t)/n$: \#isolated vertices $\to\mathrm{Poisson}(e^{-t})$.
-      \item Isolated vertices vanish at $p\approx \log n/n$.
-      \item A perfect matching appears \emph{at the same moment}\\
-        (the only obstruction is an isolated vertex).
+      \item Isolated vertices vanish at $p\approx(\log n)/n$
+      \item \dots and a perfect matching appears \emph{at the same moment}
     \end{itemize}
-    \column{0.5\textwidth}
-    \textbf{Preferential attachment} (growing)
+    \column{0.48\textwidth}
+    \pause
+    \textbf{Preferential attachment}\\[0.3em]
     \begin{itemize}
-      \item Each newcomer brings $m$ edges to old vertices, chosen $\propto$ degree.
-      \item Scale-free: $P(\deg=k)\asymp k^{-3}$.
-      \item Min degree $= m$: \alert{no isolated vertices, ever}.
-      \item Yet $m=2$ has no perfect matching a.a.s.\ (Frieze et al.\ 2016).
+      \item The rich get richer: $P(k)\sim k^{-3}$
+      \item Everyone has $\ge m$ friends: \alert{nobody is ever alone}
     \end{itemize}
   \end{columns}
-  \vspace{1.2em}
-  \begin{block}{Our question}
-    Real social networks also \emph{lose} ties (users leave, contacts fade).
-    If we add edge deletion to preferential attachment, do ER-like thresholds
-    (isolated vertices, giant component, perfect matching) appear?
-  \end{block}
+  \pause
+  \punch{But in real life, people also lose friends.\\
+  \normalsize\color{ink}Do ER-style thresholds show up if PA can forget edges?}
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}{The model: one time step}
+\begin{frame}{The model, in one time step}
   \begin{columns}[c]
-    \column{0.46\textwidth}
+    \column{0.45\textwidth}
+    \centering
     \begin{tikzpicture}[v/.style={circle,draw=ink,fill=white,inner sep=1.6pt},
                         hub/.style={circle,draw=ink,fill=spadblue!25,minimum size=17pt,inner sep=0pt},
                         new/.style={circle,draw=spadorange,fill=spadorange!25,minimum size=12pt,inner sep=0pt},
@@ -91,170 +107,143 @@
       \node[hub] (h) at (0,0) {};
       \foreach \i/\a in {1/20,2/70,3/120,4/170,5/220,6/270,7/320} \node[v] (u\i) at (\a:1.3) {};
       \foreach \i in {1,...,7} \draw (h)--(u\i);
-      \draw (u2)--(u3); \draw (u5)--(u6);
+      \draw (u2)--(u3);
       \node[v] (x) at (3.1,0.9) {}; \draw (u1)--(x);
-      \node[new,label={[spadorange]above:new}] (n) at (2.3,2.0) {};
-      \draw[spadorange,very thick,-{Latex}] (n)--(h);
-      \draw[spadorange,very thick,-{Latex}] (n)--(u1);
-      \draw[spadgreen,very thick,dashed] (u5)--(u6);
-      \node[v,fill=gray!30,label={[gray,font=\scriptsize]below:isolated}] at (3.0,-1.3) {};
-      \node[font=\scriptsize,align=left] at (1.9,-2.25) {\color{spadgreen} dashed: deleted edge};
+      \node[v,fill=gray!30] at (3.0,-1.3) {};
+      \node[font=\scriptsize,gray] at (3.0,-1.65) {lonely};
+      \draw<1> (u5)--(u6);
+      \only<2->{
+        \node[new,label={[spadorange]above:new}] (n) at (2.3,2.0) {};
+        \draw[spadorange,very thick,-{Latex}] (n)--(h);
+        \draw[spadorange,very thick,-{Latex}] (n)--(u1);}
+      \draw<3->[spadgreen,very thick,dashed] (u5)--(u6);
     \end{tikzpicture}
-    \column{0.54\textwidth}
+    \column{0.55\textwidth}
     \begin{enumerate}
-      \item \textcolor{spadorange}{\textbf{Growth.}} A new vertex joins $m$ distinct
-        old vertices, each chosen with probability
-        \[\propto d_u + c \qquad(\text{shift } c=c(n)\ge 0).\]
-      \item \textcolor{spadgreen}{\textbf{Deletion.}} Remove $D\sim\mathrm{Bin}(r,q)$
-        edges, mean $\lambda=rq<m$, each chosen with probability
-        \[\propto (d_u+d_v)^{a}.\]
+      \item<2-> \textcolor{spadorange}{\textbf{Grow.}} A newcomer makes $m$ friends,\\
+        picked $\propto$ degree $+\,c$
+      \item<3-> \textcolor{spadgreen}{\textbf{Forget.}} On average $\lambda$ edges disappear,\\
+        picked $\propto (d_u+d_v)^{a}$
     \end{enumerate}
-    \vspace{0.3em}
-    \footnotesize
+    \vspace{0.8em}
+    \uncover<4->{\small Three knobs:\\[0.2em]
     \begin{tabular}{@{}ll@{}}
-      $c=0$ & pure PA; $c\to\infty$: uniform attachment\\
-      $a=0$ & uniform deletion\\
-      $a>0$ / $a<0$ & delete hub edges / leaf edges\\
-    \end{tabular}\par\vspace{0.3em}
-    Isolated vertices stay (inactive users); if $c>0$ they can come back.
+      $c$ & \emph{shift}: $0$ = pure PA, $\infty$ = uniform \\
+      $\lambda$ & how forgetful \\
+      $a$ & who forgets: hubs ($a>0$) or loners ($a<0$) \\
+    \end{tabular}}
   \end{columns}
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}{Tool 1: a mean-field rate equation ($a=0$)}
-  $p_k$ = limiting fraction of vertices of degree $k$. Balance the flows in and out of degree $k$:
+\begin{frame}{One equation to rule them all ($a=0$)}
+  \centering
+  $p_k$ = fraction of vertices with $k$ edges. Just count what flows in and out:
   \[
     p_k \;=\;
-    \underbrace{\alpha\bigl[(k-1+c)\,p_{k-1}-(k+c)\,p_k\bigr]}_{\text{gain an edge (attachment)}}
+    \underbrace{\alpha\bigl[(k-1+c)\,p_{k-1}-(k+c)\,p_k\bigr]}_{\text{gain a friend}}
     \;+\;
-    \underbrace{\beta\bigl[(k+1)\,p_{k+1}-k\,p_k\bigr]}_{\text{lose an edge (deletion)}}
+    \underbrace{\beta\bigl[(k+1)\,p_{k+1}-k\,p_k\bigr]}_{\text{lose a friend}}
     \;+\;
     \underbrace{\mathbf 1\{k=m\}}_{\text{newcomer}}
   \]
-  \[
-    \alpha=\frac{m}{2(m-\lambda)+c},\qquad \beta=\frac{\lambda}{m-\lambda}.
-  \]
-  \begin{itemize}
-    \item Exactly solvable via the generating function $G(z)=\sum_k p_kz^k$:
-      a first-order linear ODE with singular points $z=1$ and $z=\beta/\alpha$.
-    \item Gives $p_0$ in closed form (Gauss ${}_2F_1$; Kummer ${}_1F_1$ as $c\to\infty$) and the tail.
-    \item Checked: closed forms vs.\ numerical solution (rel.\ error $10^{-15}$),
-      and vs.\ $13\,200$ simulations up to $n=30\,000$.
-  \end{itemize}
-  \take{only the case $a=0$ closes; for $a\neq0$ the deletion rate depends on the neighbours' degrees.}
+  \pause
+  \punch{It can be solved exactly!\\
+  \normalsize\color{ink}generating function $\to$ first-order ODE $\to$ hypergeometric functions}
+  \pause
+  \vspace{0.3em}
+  {\small\color{gray}Mean field, not a proof. Checked against 13\,200 simulations.}
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}{Result 1: deletion turns the power law into an exponential}
+\begin{frame}{Forgetting kills the power law}
   \begin{columns}[T]
     \column{0.5\textwidth}
     \includegraphics[width=\linewidth]{degree_ccdf.png}
     \column{0.5\textwidth}
+    \pause
     \includegraphics[width=\linewidth]{tail_phase_diagram.png}
   \end{columns}
-  \small
-  Characteristic roots $1$ and $\alpha/\beta$. Power law iff $\alpha>\beta$, i.e.\ $m(1-f)(1-2f)>f\,c$ ($f=\lambda/m$),
-  with $\gamma = 1+\frac{1}{\alpha-\beta} > 3+\frac{c}{m}$; stretched exponential on the boundary.
-  \take{simulations follow the mean-field curves; a growing shift $c(n)$ destroys the power law for every $\lambda>0$.}
+  \small\centering
+  Dots = simulation, lines = theory, \alert{nothing fitted}.
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}{Result 2: with deletion, a positive fraction is isolated}
+\begin{frame}{Some people always end up alone}
+  \centering
+  \includegraphics[width=0.78\linewidth]{isolated_meanfield.png}
+  \pause
+  \punch{Any $\lambda>0$: a fixed fraction is isolated, whatever the shift.}
+  \pause
+  \vspace{-0.4em}
+  {\normalsize So a threshold needs $\lambda\to0$. Back-of-the-envelope: \alert{$\lambda(n)\approx n^{-1/m}$}.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Hubs hold everything together}
+  \begin{columns}[c]
+    \column{0.55\textwidth}
+    \includegraphics[width=\linewidth]{giant_mean_degree_one.png}
+    \column{0.45\textwidth}
+    All curves: average degree $=1$\\
+    {\small\color{gray}(ER would be exactly critical)}
+    \pause
+    \begin{itemize}
+      \item With hubs ($c=0$): a giant component
+      \item Without hubs: it dies
+    \end{itemize}
+    \pause
+    \vspace{0.5em}
+    The old $\langle k^2\rangle/\langle k\rangle>2$ rule gets it right,\\
+    \alert{even though it shouldn't apply here}.
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Having friends is not enough to find a partner}
+  \centering
+  \includegraphics[width=0.82\linewidth]{matching_no_deletion.png}
+  \pause
+  \punch{No deletion, nobody alone, and still no perfect matching\dots\\
+  \normalsize\color{ink}\dots unless the shift is large enough ($c\approx 2\log n$ for $m=2$)}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Plot twist: one vertex takes it all}
+  \begin{columns}[c]
+    \column{0.55\textwidth}
+    \includegraphics[width=\linewidth]{condensation.png}
+    \column{0.45\textwidth}
+    Forget the edges of the \emph{loners} ($a=-1$)\dots
+    \pause
+    \begin{itemize}
+      \item one hub ends up with $\approx 89\%$ of all edges
+      \item and its share keeps growing with $n$
+    \end{itemize}
+    \pause
+    \vspace{0.5em}
+    A small shift ($c\ge5$) is enough to stop it.
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{To sum up}
+  \begin{itemize}
+    \setlength{\itemsep}{0.7em}
+    \item<1-> Forgetting edges $\Rightarrow$ power law becomes exponential
+    \item<2-> Forgetting edges $\Rightarrow$ some vertices always end up alone
+    \item<3-> The shift decides who survives: giant component, matchings, monster hubs
+  \end{itemize}
+  \vspace{0.8em}
+  \uncover<4->{
   \begin{columns}[c]
     \column{0.62\textwidth}
-    \includegraphics[width=\linewidth]{isolated_meanfield.png}
-    \column{0.38\textwidth}
-    \small
-    \textbf{Proposition (mean field).} If $\lambda>0$ then $p_0>0$ for every shift $c\in[0,\infty]$.
-    \par\vspace{0.4em}
-    Simulation vs.\ formula: max.\ difference $0.004$ over 130 settings ($n=30\,000$).
-    \par\vspace{0.4em}
-    \#isolated grows linearly in $n$ for fixed $\lambda$: \alert{no threshold in $n$}.
-  \end{columns}
-  \vspace{0.4em}
-  \begin{block}{So where is the threshold? Let $\lambda=\lambda(n)\to0$}
-    $p_0 = K_{m,c}\,\lambda^{m}\,(1+O(\lambda))$ \;(a vertex must lose all $m$ initial edges)
-    \;$\Rightarrow$\; $\E[\#\text{isolated}]\approx K_{m,c}\,n\,\lambda^m$,
-    \;threshold at \alert{$\lambda(n)\asymp n^{-1/m}$}, whatever the shift.
-  \end{block}
-\end{frame}
-
-% ---------------------------------------------------------------------
-\begin{frame}{Result 3: hubs keep the network connected}
-  \begin{columns}[c]
-    \column{0.52\textwidth}
-    \includegraphics[width=\linewidth]{giant_mean_degree_one.png}
-    \column{0.48\textwidth}
-    Same mean degree $\langle k\rangle=1$ in all four curves
-    (for ER this is exactly the critical point).
-    \begin{itemize}
-      \item $c=0$: heavy tail $\Rightarrow$ giant component of $\approx 40\%$.
-      \item $c\ge 5$: almost uniform $\Rightarrow$ the largest component shrinks with $n$.
-      \item Consistent with the configuration-model (Molloy--Reed) criterion
-        $\langle k^2\rangle/\langle k\rangle>2$,\\ even though \textsc{spad} is \emph{not} a configuration model.
-    \end{itemize}
-  \end{columns}
-  \take{the shift decides whether the network survives heavy deletion.}
-\end{frame}
-
-% ---------------------------------------------------------------------
-\begin{frame}{Result 4: the shift creates perfect matchings (no deletion)}
-  \includegraphics[width=0.86\linewidth]{matching_no_deletion.png}
-  \par\small
-  \begin{tabular}{@{}lll@{}}
-    $m=2$: & $c=0,1,5$: \;0/360 runs & $c=2\log n$: 87/120 runs, rising with $n$ \\
-    $m=3$: & $c=0$: \;2/120 runs & $c\ge1$: 480/480 runs \\
-  \end{tabular}
-  \take{minimum degree $\ge 2$ is not enough; the obstruction (presumably Tutte sets made of hubs) fades as attachment becomes uniform.}
-\end{frame}
-
-% ---------------------------------------------------------------------
-\begin{frame}{A surprise: condensation under anti-preferential deletion}
-  \begin{columns}[c]
-    \column{0.52\textwidth}
-    \includegraphics[width=\linewidth]{condensation.png}
-    \column{0.48\textwidth}
-    $a=-1$: delete edges between \emph{low}-degree vertices.
-    \begin{itemize}
-      \item With $c=0$ one vertex ends up with $\approx 89\%$ of all edges at $n=30\,000$,
-        and the share grows with $n$: a star (``winner takes all'').
-      \item A tiny shift ($c\ge 5$) removes it.
-      \item Uniform ($a=0$) or hub-targeted ($a=1$) deletion: the hub share decreases with $n$.
-    \end{itemize}
-  \end{columns}
-  \take{reminiscent of Bose--Einstein condensation in fitness models; no theory yet.}
-\end{frame}
-
-% ---------------------------------------------------------------------
-\begin{frame}{Where we would like your ideas}
-  \begin{enumerate}
-    \setlength{\itemsep}{0.55em}
-    \item \textbf{Isolated-vertex threshold.} At $\lambda(n)=\Lambda\,n^{-1/m}$, is
-      $\#\text{isolated}\to\mathrm{Poisson}(K_{m,c}\Lambda^m)$, as in ER?
-      How to make the mean field rigorous (stochastic approximation, martingales) with $\lambda$ depending on $n$?
-    \item \textbf{Perfect matching.} For which $(m,c)$ does shifted PA have a perfect matching a.a.s.?
-      Is $c(n)\asymp\log n$ the threshold for $m=2$? Why does $c=1$ already suffice for $m=3$?
-      Does the matching threshold coincide with the isolated-vertex threshold once $\lambda(n)\to0$?
-    \item \textbf{Condensation} for $a<0$, $c=0$: does the largest degree become $\Theta(n)$? Which closure of the rate equation captures it?
-    \item \textbf{Giant component.} Why does the Molloy--Reed criterion work for a growing, correlated graph?
-  \end{enumerate}
-\end{frame}
-
-% ---------------------------------------------------------------------
-\begin{frame}{Summary}
-  \begin{itemize}
-    \setlength{\itemsep}{0.6em}
-    \item \textsc{spad} = preferential attachment with shift $c$ + random edge deletion (rate $\lambda$, kernel exponent $a$).
-    \item Mean field ($a=0$) solved in closed form and confirmed by simulation:
-      power law $\to$ exponential tail; isolated fraction $p_0>0$ whenever $\lambda>0$.
-    \item Hence thresholds need $\lambda(n)\to0$; heuristic: $\lambda\asymp n^{-1/m}$.
-    \item Empirically: the shift controls the giant component and perfect matchings;
-      anti-preferential deletion condenses edges on one hub.
-  \end{itemize}
-  \vspace{1.2em}
-  \begin{center}
-    \Large Thank you! \quad \normalsize Questions and ideas welcome.
-  \end{center}
+    \centering
+    {\LARGE\color{xmasred} Merry Christmas!}\\[0.5em]
+    {\normalsize Ideas, comments and proofs are the best presents.}
+    \column{0.3\textwidth}
+    \centering\xmastree[0.7]
+  \end{columns}}
 \end{frame}
 
 % =====================================================================
@@ -275,25 +264,22 @@
     \bottomrule
   \end{tabular}
   \par\vspace{0.8em}
-  Exact samplers (verified against analytic probabilities in 25 unit tests);
-  exact maximum matching (leaf reduction + blossom algorithm).
-  Zero errors and zero matching time-outs. Most of the CPU time goes to the matchings.
+  Exact samplers (25 unit tests) and exact maximum matchings (leaf reduction + blossom).
 \end{frame}
 
-\begin{frame}{Backup: closed form for $p_0$ (power-law regime $\alpha>\beta$)}
-  Generating function ODE:
-  \[(1-z)(\alpha z-\beta)\,G'(z)+\bigl[1+\alpha c(1-z)\bigr]G(z)=z^m,\]
-  boundedness of $G$ on $[0,1]$ selects the solution. With $\nu = 1/(\alpha-\beta)$:
-  \[
-    p_0=\frac{\beta^m}{\alpha^{m+1}}\,B(m+1,\,c+\nu)\;
-      {}_2F_1\!\Bigl(\nu+1,\,m+1;\,m+1+c+\nu;\,\tfrac{\beta}{\alpha}\Bigr).
-  \]
-  As $c\to\infty$ (uniform attachment):
-  \[
-    p_0^{(\infty)}=\frac1\beta\,B\Bigl(m+1,\frac1\beta\Bigr)\,
-    {}_1F_1\Bigl(m+1;\,m+1+\frac1\beta;\,-\frac m\beta\Bigr)>0 .
-  \]
-  Small $\lambda$: $K_{m,c}=\dfrac{\theta^{m+1}}{m^m}B(m+1,c+\theta)$, $\theta=2+c/m$.
+\begin{frame}{Backup: the formulas}
+  \small
+  $\alpha=\dfrac{m}{2(m-\lambda)+c}$, \quad $\beta=\dfrac{\lambda}{m-\lambda}$, \quad $f=\lambda/m$.
+  \begin{itemize}
+    \setlength{\itemsep}{0.5em}
+    \item Power law iff $\alpha>\beta \iff m(1-f)(1-2f)>f\,c$, with
+      $\gamma=1+\frac{1}{\alpha-\beta}>3+\frac cm$.
+    \item Generating function: $(1-z)(\alpha z-\beta)\,G'+\bigl[1+\alpha c(1-z)\bigr]G=z^m$.
+    \item Isolated fraction ($\alpha>\beta$, $\nu=1/(\alpha-\beta)$):
+      \[p_0=\frac{\beta^m}{\alpha^{m+1}}\,B(m+1,c+\nu)\;{}_2F_1\!\Bigl(\nu+1,m+1;m+1+c+\nu;\tfrac{\beta}{\alpha}\Bigr)\]
+    \item Small $\lambda$: $p_0\approx K_{m,c}\lambda^m$, so $\E[\#\text{isolated}]\approx K_{m,c}\,n\,\lambda^m$
+      $\Rightarrow$ threshold at $\lambda\asymp n^{-1/m}$ (heuristic).
+  \end{itemize}
 \end{frame}
 
 \end{document}
