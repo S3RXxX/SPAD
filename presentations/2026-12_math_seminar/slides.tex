@@ -69,7 +69,7 @@
 \begin{frame}
   \titlepage
   \vspace{-1.2em}
-  \begin{center}\xmastree[0.75]\\[0.2em]
+  \begin{center}\xmastree[0.55]\\[0.2em]
   {\scriptsize\color{gray}(yes, it is a tree)}\end{center}
 \end{frame}
 
@@ -137,110 +137,141 @@
 
 % ---------------------------------------------------------------------
 \begin{frame}{One equation to rule them all ($a=0$)}
-%% can you add one liner explaining alpha and beta and add brackets on top of the equation saying what is each addition substraction: f.i. for alpha multiplying you have the ones that come from k-1 minus the ones that are already k
   \centering
   $p_k$ = fraction of vertices with $k$ edges. Just count what flows in and out:
   \[
     p_k \;=\;
-    \underbrace{\alpha\bigl[(k-1+c)\,p_{k-1}-(k+c)\,p_k\bigr]}_{\text{gain a friend}}
+    \underbrace{\alpha\Bigl[\overbrace{(k-1+c)\,p_{k-1}}^{\text{\scriptsize from }k-1}
+      -\overbrace{(k+c)\,p_k}^{\text{\scriptsize leave }k}\Bigr]}_{\text{gain a friend}}
     \;+\;
-    \underbrace{\beta\bigl[(k+1)\,p_{k+1}-k\,p_k\bigr]}_{\text{lose a friend}}
+    \underbrace{\beta\Bigl[\overbrace{(k+1)\,p_{k+1}}^{\text{\scriptsize from }k+1}
+      -\overbrace{k\,p_k}^{\text{\scriptsize leave }k}\Bigr]}_{\text{lose a friend}}
     \;+\;
     \underbrace{\mathbf 1\{k=m\}}_{\text{newcomer}}
   \]
   \pause
-  %% IDK if I would add this and then saying mean field and simulations
+  \vspace{0.2em}
+  {\small
+  \begin{tabular}{@{}r@{\quad}l@{}}
+    $\alpha=\dfrac{m}{2(m-\lambda)+c}$ & $m$ new edges, shared over the total weight (degrees $+$ shifts)\\[1.1em]
+    $\beta=\dfrac{\lambda}{m-\lambda}$ & $\lambda$ deleted edges, shared over the $m-\lambda$ edges per vertex
+  \end{tabular}}\par
   % \punch{It can be solved exactly!\\
   %\normalsize\color{ink}generating function $\to$ first-order ODE $\to$ hypergeometric functions}
-  %\pause
-  \vspace{0.3em}
+  \pause
+  \vspace{0.6em}
   {\small\color{gray}Mean field, not a proof. Checked against 13\,200 simulations.}
 \end{frame}
 
 % ---------------------------------------------------------------------
 \begin{frame}{Forgetting kills the power law}
-%% For first image gamma should be explained or removed
-%% I think the second image is difficult to explain --> change/modify/eliminate
-  \begin{columns}[T]
-    \column{0.5\textwidth}
+  \begin{columns}[c]
+    \column{0.55\textwidth}
     \includegraphics[width=\linewidth]{degree_ccdf.png}
-    \column{0.5\textwidth}
+    \column{0.45\textwidth}
+    Straight line on log--log $=$ power law:
+    \[P(\deg = k)\sim k^{-\gamma}\]
+    {\small $\gamma$ = steepness: bigger $\gamma$, fewer big hubs}
     \pause
-    \includegraphics[width=\linewidth]{tail_phase_diagram.png}
+    \begin{itemize}
+      \item No deletion: $\gamma=3$ (BA)
+      \item More deletion: steeper\dots
+      \item \dots and past $\lambda/m=\tfrac12$: no power law at all
+    \end{itemize}
+    \pause
+    \vspace{0.3em}
+    Dots = simulation, lines = theory,\\\alert{nothing fitted}.
   \end{columns}
-  \small\centering
-  Dots = simulation, lines = theory, \alert{nothing fitted}.
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}{Some people always end up alone}
-% i do NOT think that c=n is enough to call it almost uniform attachment
+\begin{frame}{Some people end up alone}
   \centering
   \includegraphics[width=0.78\linewidth]{isolated_meanfield.png}
   \pause
-  \punch{Any $\lambda>0$: a fixed fraction is isolated, whatever the shift.} %% I do not think this is true. for c=0 or high deletion intensity it is
+  \punch{Any $\lambda>0$ gives a positive fraction of isolated vertices\dots\\
+  \normalsize\color{ink}\dots but it can be tiny: $p_0\approx K\,\lambda^{m}$ for small $\lambda$}
   \pause
-  \vspace{-0.4em}
-  {\normalsize So a threshold needs $\lambda\to0$. Back-of-the-envelope: \alert{$\lambda(n)\approx n^{-1/m}$}.}
+  \vspace{-0.6em}
+  {\normalsize Below the dashed line we expect less than one isolated vertex:
+  that is where a threshold lives, \alert{$\lambda(n)\approx n^{-1/m}$}.}
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}{Hubs hold everything together}
-%% IDK about this, maybe rephrase
+\begin{frame}{Same average degree, different fate}
   \begin{columns}[c]
     \column{0.55\textwidth}
     \includegraphics[width=\linewidth]{giant_mean_degree_one.png}
     \column{0.45\textwidth}
-    All curves: average degree $=1$\\
-    {\small\color{gray}(ER would be exactly critical)}
+    All four curves: average degree $=1$\\
+    {\small\color{gray}(for ER this is exactly the critical point)}
     \pause
     \begin{itemize}
-      \item With hubs ($c=0$): a giant component
-      \item Without hubs: it dies
+      \item $c=0$, hubs: the largest component keeps $\approx40\%$ of the vertices
+      \item Larger shift, no hubs: it shrinks as $n$ grows
     \end{itemize}
     \pause
-    \vspace{0.5em}
-    The old $\langle k^2\rangle/\langle k\rangle>2$ rule gets it right,\\
-    \alert{even though it shouldn't apply here}.
+    \vspace{0.4em}
+    {\small The configuration-model rule $\langle k^2\rangle/\langle k\rangle>2$
+    (numbers on the curves) picks the right side in all four cases.}
   \end{columns}
 \end{frame}
 
 % ---------------------------------------------------------------------
 \begin{frame}{Having friends is not enough to find a partner}
-  \centering
-  \includegraphics[width=0.82\linewidth]{matching_no_deletion.png}
-  \pause
-  \punch{No deletion, nobody alone, and still no perfect matching\dots\\ %% here maybe I would add a visual clue that this happens because there is some sort of hub connected to low degree vertices, so more than one depend on the same vertex to form a pair and then both can not get the pair at the same time
-  \normalsize\color{ink}\dots unless the shift is large enough ($c\approx 2\log n$ for $m=2$)}
+  \begin{columns}[c]
+    \column{0.55\textwidth}
+    \includegraphics[width=\linewidth]{matching_no_deletion.png}
+    \column{0.45\textwidth}
+    \centering
+    No deletion: everyone has $\ge2$ friends.\\[0.3em]
+    \uncover<2->{
+    \begin{tikzpicture}[hub/.style={circle,draw=ink,fill=spadblue!25,minimum size=16pt,inner sep=0pt},
+                        v/.style={circle,draw=ink,fill=white,minimum size=9pt,inner sep=0pt}]
+      \node[hub] (h1) at (-0.9,1.4) {};
+      \node[hub] (h2) at (0.9,1.4) {};
+      \foreach \i/\x in {1/-1.4,2/0,3/1.4} {\node[v] (v\i) at (\x,0) {};
+        \draw[gray] (v\i)--(h1); \draw[gray] (v\i)--(h2);}
+      \draw[spadorange,line width=2.4pt] (v1)--(h1);
+      \draw[spadorange,line width=2.4pt] (v2)--(h2);
+      \node[v,draw=xmasred,line width=1.4pt] at (v3) {};
+      \node[font=\scriptsize,xmasred] at (1.4,-0.45) {single};
+      \node[font=\scriptsize] at (0,1.85) {two hubs};
+    \end{tikzpicture}\\[0.3em]
+    {\small Three vertices that only know the same two hubs:\\ one of them stays single.}}
+  \end{columns}
+  \pause[3]
+  \vspace{-0.5em}\punch{\normalsize The shift spreads edges out: fewer vertices share the same hubs.\\
+  \color{ink}$m=2$: a perfect matching appears around $c\approx2\log n$}
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}{Plot twist: one vertex takes it all}
-% I think this is quite the expected due to the preferential attachment, maybe I would remove this slide and add one with the deficiency vs isolated trying to understand the regions that forms
+\begin{frame}{Where does the matching fail?}
   \begin{columns}[c]
     \column{0.55\textwidth}
-    \includegraphics[width=\linewidth]{condensation.png}
+    \only<1|handout:0>{\includegraphics[width=\linewidth]{unmatched_vs_isolated_1.png}}%
+    \only<2->{\includegraphics[width=\linewidth]{unmatched_vs_isolated_2.png}}
     \column{0.45\textwidth}
-    Forget the edges of the \emph{loners} ($a=-1$)\dots
-    \pause
+    Each dot is one simulated network.\\[0.5em]
+    \textbf{Large shift} (second sweep):\\
+    unmatched $\approx$ isolated $+$ a bit.\\
+    {\small\color{gray}Almost ER-like.}\\[0.6em]
+    \uncover<2->{\textbf{Small shift} (first sweep):
     \begin{itemize}
-      \item one hub ends up with $\approx 89\%$ of all edges
-      \item and its share keeps growing with $n$
-    \end{itemize}
-    \pause
-    \vspace{0.5em}
-    A small shift ($c\ge5$) is enough to stop it.
+      \item hubs block extra vertices, even with no isolated ones
+      \item $a=-1$, $c=0$: a giant star forms,\\ almost nobody can be matched
+    \end{itemize}}
   \end{columns}
 \end{frame}
 
 % ---------------------------------------------------------------------
 \begin{frame}{To sum up}
-% modify accordingly
   \begin{itemize}
     \setlength{\itemsep}{0.7em}
-    \item<1-> Forgetting edges $\Rightarrow$ power law becomes exponential
-    \item<2-> Forgetting edges $\Rightarrow$ some vertices always end up alone
-    \item<3-> The shift decides who survives: giant component, matchings, monster hubs
+    \item<1-> Forgetting edges makes the tail steeper, and eventually not a power law at all
+    \item<2-> With deletion some vertices are always isolated;\\
+      to get rid of them, $\lambda$ must shrink with $n$ (about $n^{-1/m}$)
+    \item<3-> Hubs keep the network connected\dots\ but block perfect matchings
   \end{itemize}
   \vspace{0.8em}
   \uncover<4->{
@@ -256,6 +287,27 @@
 
 % =====================================================================
 \appendix
+\begin{frame}{Backup: when is the tail a power law?}
+  \centering
+  \includegraphics[width=0.6\linewidth]{tail_phase_diagram.png}\\
+  {\small Power law iff $\alpha>\beta$, i.e.\ $m(1-f)(1-2f)>f\,c$ with $f=\lambda/m$.}
+\end{frame}
+
+\begin{frame}{Backup: one vertex takes it all ($a=-1$, $c=0$)}
+  \begin{columns}[c]
+    \column{0.55\textwidth}
+    \includegraphics[width=\linewidth]{condensation.png}
+    \column{0.45\textwidth}
+    Forget the edges of the \emph{loners} ($a=-1$)\dots
+        \begin{itemize}
+      \item one hub ends up with $\approx 89\%$ of all edges
+      \item and its share keeps growing with $n$
+    \end{itemize}
+        \vspace{0.5em}
+    A small shift ($c\ge5$) is enough to stop it.
+  \end{columns}
+\end{frame}
+
 \begin{frame}{Backup: what was simulated}
   \small
   \begin{tabular}{@{}lll@{}}
