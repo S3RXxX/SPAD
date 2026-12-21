@@ -24,7 +24,7 @@ OUT.mkdir(exist_ok=True)
 A = pd.read_csv(ROOT / "results/night04_12/runs.csv")   # c in {0,1,5,log n,2 log n}, m in {2,3}
 B = pd.read_csv(ROOT / "results/night_06_12/runs.csv")  # huge shifts, m in {2,3,4,6}
 
-S = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#6a4ce2"]  # categorical slots, fixed order
+S = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2"]  # categorical slots, fixed order
 TXT, TXT2, GRID = "#191919", "#666666", "#e6e6e6"
 plt.rcParams.update({
     "font.size": 13, "axes.edgecolor": TXT2, "axes.labelcolor": TXT, "xtick.color": TXT2,
@@ -104,7 +104,7 @@ def fig_degree():
     ax.set_xlabel("degree $k$")
     ax.set_ylabel(r"$P(\deg \geq k)$")
     ax.legend(fontsize=10.5, loc="lower left")
-    ax.set_title("$m=2$, $c=0$, uniform deletion ($a=0$)", color=TXT, fontsize=12)
+    ax.set_title("$m=2$, $c=0$, $a=0$", color=TXT, fontsize=12)
     fig.savefig(OUT / "degree_ccdf.png")
     plt.close(fig)
 
@@ -155,19 +155,20 @@ def fig_giant():
 
 # 5. Perfect matching without deletion -------------------------------------------------
 def fig_matching():
-    d = A.query("lam_frac == 0 and m == 2")
     fig, ax = plt.subplots(figsize=(6.4, 4.4))
-    labels = {"0": "$c=0$", "1": "$c=1$", "5": "$c=5$", "log": r"$c=\log n$", "log2": r"$c=2\log n$"}
-    for i, (spec, lab) in enumerate(labels.items()):
-        g = agg(d[d.c_spec == spec], "n", "has_perfect_matching")
+    series = [(A, "0", "$c=0$"), (A, "1", "$c=1$"), (A, "5", "$c=5$"), (A, "log", r"$c=\log n$"),
+              (A, "log2", r"$c=2\log n$"), (B, "pow0.5", r"$c=\sqrt{n}$"), (B, "pow1", "$c=n$")]
+    for i, (D, spec, lab) in enumerate(series):
+        d = D.query("lam_frac == 0 and m == 2 and c_spec == @spec")
+        g = agg(d, "n", "has_perfect_matching")
         ax.plot(g.n, g["mean"], "o-", ms=8, color=S[i], mec="white", mew=1.5, label=lab)
     ax.set_xscale("log")
     ax.set_xlabel("$n$")
     ax.set_ylabel("P(perfect matching)")
     ax.set_ylim(-0.05, 1.05)
-    ax.text(1100, 0.08, "$c=0,1,5$: never", color=TXT2, fontsize=11)
-    ax.legend(fontsize=11, loc="center right")
-    ax.set_title("$m=2$, no deletion (30 runs per point)", color=TXT, fontsize=12)
+    ax.text(1300, 0.17, "$c=0,1,5$: never", color=TXT2, fontsize=11)
+    ax.legend(fontsize=10.5, loc="center right")
+    ax.set_title("$m=2$, no deletion (15–30 runs per point)", color=TXT, fontsize=12)
     fig.savefig(OUT / "matching_no_deletion.png")
     plt.close(fig)
 

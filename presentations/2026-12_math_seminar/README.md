@@ -1,6 +1,6 @@
 # Informal short talk (5–6 min), last seminar before Christmas 2026
 
-- `slides.pdf` — the deck (16:9, 9 slides + 6 backup slides; slides build up step by step,
+- `slides.pdf` — the deck (16:9, 9 slides + 7 backup slides; slides build up step by step,
   so the PDF has more pages than slides). For a printable version without the step-by-step reveals, add
   `handout` to the `\documentclass` options.
 - `slides.tex` — Beamer source. Build: `latexmk -pdf slides.tex` (in this folder).
@@ -36,35 +36,40 @@ gaining a friend, from k + 1 by losing one, you leave k either way, and newcomer
 [click] It's a mean-field equation, and we checked it against 13,200 simulations."
 
 **5. Forgetting kills the power law (45 s).**
-"Log–log degree distribution, uniform deletion. A straight line is a power law; γ is its
-steepness. [click] No deletion gives the BA value, 3. More deletion makes it steeper, and past
-λ/m = 1/2 it isn't a power law any more. [click] Dots are simulations, lines are theory, nothing
-fitted."
+"Log–log degree distribution, with a = 0. Careful: a = 0 is uniform over edges, not over vertices,
+so a vertex with many edges loses them faster. A straight line is a power law; γ is its steepness.
+[click] No deletion gives the BA value, 3. More deletion makes it steeper, and past λ/m = 1/2 it
+isn't a power law any more. [click] Dots are simulations, lines are theory, with no fitting."
 
 **6. Some people end up alone (50 s).**
 "Isolated vertices, log scale: pure preferential attachment on the left, a huge shift on the
-right. [click] Any deletion gives a positive fraction of isolated vertices, but it can be tiny,
-like λ^m, since a vertex must lose all of its first m edges. [click] Below the dashed line you
-expect less than one isolated vertex in the whole network. That's where the threshold should be:
-λ around n^(−1/m)."
+right. [click] Any deletion gives a positive fraction of isolated vertices, but it can be tiny:
+for small λ it behaves like K λ^m, where K is just a constant depending on m and c. The power m is
+because a vertex must lose all of its first m edges. [click] Now let λ shrink with n. The expected
+number of isolated vertices is about n K λ^m, and it drops below one, the dashed line, when λ is
+about n^(−1/m). That's our candidate threshold."
 
-**7. Having friends is not enough (45 s).**
+**7. Having friends is not enough (50 s).**
 "Perfect matchings without any deletion, so everyone has at least two friends. For m = 2 and
 small shifts: never. [click] Why? Many vertices only know the same few hubs: three vertices that
-only know the same two hubs, so one stays single. [click] A bigger shift spreads the edges out,
-and for m = 2 the perfect matching appears around c ≈ 2 log n."
+only know the same two hubs, so one stays single. [click] A bigger shift spreads the edges out:
+with c = 2 log n we get there slowly, and with c = √n or n almost immediately. That's exactly why
+the model has a shift: with deletion alone the hubs would block the matching, and the ER picture
+could never happen."
 
 **8. Where does the matching fail? (45 s).**
 "Each dot is a network: isolated vertices against unmatched vertices. On the diagonal, only the
-isolated vertices are unmatched, like in ER. With a large shift we're just above it.
-[click] With small shifts new regions appear: on the left, hubs blocking the matching; at the top,
-anti-preferential deletion builds one giant star and almost nobody gets matched."
+isolated vertices are unmatched, like in ER. With a large shift we get a band just above it.
+[click] Small shifts mostly fall in the same band, some even closer to the diagonal, depending on
+m, λ and a. But they add two new regions: on the left, hubs blocking the matching even without
+isolated vertices; at the top, anti-preferential deletion builds one giant star and almost nobody
+gets matched."
 
 **9. Thanks (10 s).**
-"That's it. Thank you, Merry Christmas, and ideas, comments or proofs are the best presents."
+"That's it, thank you and Merry Christmas. And if you want to give me a present, make it a question!"
 
 Backup slides: giant component at mean degree 1, power-law phase diagram, the giant star
-(a = −1), what α and β mean, the simulation grid, and the formulas.
+(a = −1), what α and β mean, how to solve the rate equation, the formulas, and the simulation grid.
 
 ## Caveats to say if asked
 

@@ -168,26 +168,27 @@
     \pause
     \begin{itemize}
       \item No deletion: $\gamma=3$ (BA)
-      \item More (uniform, $a=0$) deletion: steeper\dots
+      \item More deletion ($a=0$): steeper\dots
       \item \dots and past $\lambda/m=\tfrac12$: no power law at all
     \end{itemize}
     \pause
     \vspace{0.3em}
-    Dots = simulation, lines = theory,\\\alert{nothing fitted}.
+    Dots = simulation, lines = theory\\{\small\color{gray}(no fitting)}.
   \end{columns}
 \end{frame}
 
 % ---------------------------------------------------------------------
 \begin{frame}{Some people end up alone}
   \centering
-  \includegraphics[width=0.78\linewidth]{isolated_meanfield.png}
+  \includegraphics[width=0.7\linewidth]{isolated_meanfield.png}
   \pause
   \punch{Any $\lambda>0$ gives a positive fraction of isolated vertices\dots\\
-  \normalsize\color{ink}\dots but it can be tiny: $p_0\approx K\,\lambda^{m}$ for small $\lambda$}
+  \normalsize\color{ink}\dots but it can be tiny: $p_0\approx K\,\lambda^{m}$ for small $\lambda$\\
+  {\small\color{gray}($K=K_{m,c}$ is a constant that depends only on $m$ and $c$)}}
   \pause
   \vspace{-0.6em}
-  {\normalsize Below the dashed line we expect less than one isolated vertex:
-  that is where a threshold lives, \alert{$\lambda(n)\approx n^{-1/m}$}.}
+  {\normalsize Let $\lambda$ shrink with $n$: the expected number of isolated vertices, $\approx n\,K\lambda^m$,
+  drops below one when \alert{$\lambda(n)\approx n^{-1/m}$}. That is our candidate threshold.}
 \end{frame}
 
 % ---------------------------------------------------------------------
@@ -200,7 +201,7 @@
     No deletion: everyone has $\ge2$ friends.\\[0.3em]
     \uncover<2->{
     \begin{tikzpicture}[hub/.style={circle,draw=ink,fill=spadblue!25,minimum size=16pt,inner sep=0pt},
-                        v/.style={circle,draw=ink,fill=white,minimum size=9pt,inner sep=0pt}]
+                        v/.style={circle,draw=ink,fill=white,minimum size=9pt,inner sep=0pt},scale=0.85]
       \node[hub] (h1) at (-0.9,1.4) {};
       \node[hub] (h2) at (0.9,1.4) {};
       \foreach \i/\x in {1/-1.4,2/0,3/1.4} {\node[v] (v\i) at (\x,0) {};
@@ -214,8 +215,9 @@
     {\small Three vertices that only know the same two hubs:\\ one of them stays single.}}
   \end{columns}
   \pause[3]
-  \vspace{-0.5em}\punch{\normalsize The shift spreads edges out: fewer vertices share the same hubs.\\
-  \color{ink}$m=2$: a perfect matching appears around $c\approx2\log n$}
+  \vspace{-0.6em}\punch{\normalsize The shift spreads edges out: fewer vertices share the same hubs.\\
+  \color{ink}\small That is why we need the shift: with deletion alone the hubs block the matching,\\
+  so the ER coincidence (no isolated vertices $=$ perfect matching) could never happen.}
 \end{frame}
 
 % ---------------------------------------------------------------------
@@ -227,12 +229,15 @@
     \column{0.45\textwidth}
     Each dot is one simulated network.\\[0.5em]
     \textbf{Large shift} (second sweep):\\
-    unmatched $\approx$ isolated $+$ a bit.\\
-    {\small\color{gray}Almost ER-like.}\\[0.6em]
-    \uncover<2->{\textbf{Small shift} (first sweep):
+    a band just above the diagonal:\\
+    unmatched $\approx$ isolated $+$ a bit.\\[0.6em]
+    \uncover<2->{\textbf{Small shift} (first sweep):\\
+    mostly in the same band\\
+    {\small\color{gray}(how close to the diagonal depends on $m$, $\lambda$, $a$)},\\
+    plus two new regions:
     \begin{itemize}
-      \item hubs block extra vertices, even with no isolated ones
-      \item $a=-1$, $c=0$: a giant star forms,\\ almost nobody can be matched
+      \item hubs block vertices, even with no isolated ones
+      \item $a=-1$, $c=0$: one giant star,\\ almost nobody can be matched
     \end{itemize}}
   \end{columns}
 \end{frame}
@@ -243,7 +248,7 @@
   \vspace{1.5em}
   {\LARGE\color{xmasred} Thank you, and Merry Christmas!}\\[1.2em]
   \xmastree[1.1]\\[1em]
-  {\normalsize Ideas, comments and proofs are the best presents.}
+  {\normalsize If you want to give me a present, make it a question!}
 \end{frame}
 
 % =====================================================================
@@ -312,6 +317,25 @@
     $\alpha=\dfrac{m}{2(m-\lambda)+c}$ & $m$ new edges, shared over the total weight (degrees $+$ shifts)\\[1.1em]
     $\beta=\dfrac{\lambda}{m-\lambda}$ & $\lambda$ deleted edges, shared over the $m-\lambda$ edges per vertex
   \end{tabular}
+\end{frame}
+
+\begin{frame}{Backup: how to solve the rate equation}
+  \footnotesize
+  \begin{enumerate}
+    \setlength{\itemsep}{0.45em}
+    \item \textbf{Generating function.} Multiply by $z^k$ and sum: $G(z)=\sum_k p_kz^k$ solves a
+      first-order linear ODE
+      \[(1-z)(\alpha z-\beta)\,G'(z)+\bigl[1+\alpha c(1-z)\bigr]G(z)=z^m.\]
+    \item \textbf{Integrating factor.} Singular points $z=1$ and $z_*=\beta/\alpha$;
+      $\mu(z)=|\alpha z-\beta|^{c+\nu}(1-z)^{-\nu}$ with $\nu=1/(\alpha-\beta)$.
+    \item \textbf{Pick the solution.} $G$ is a probability generating function, so it is bounded on $[0,1]$:
+      this kills the homogeneous part $C/\mu$. Integrate $(\mu G)'$ from $0$ to the singular point in $[0,1]$.
+    \item \textbf{Isolated vertices.} $p_0=G(0)$ is an Euler integral $\Rightarrow$ Gauss ${}_2F_1$
+      (two regimes $\alpha\gtrless\beta$; Kummer ${}_1F_1$ as $c\to\infty$).
+    \item \textbf{Tail.} Try $p_k\approx x^k k^{\rho}$ in the three-term recurrence:
+      $(x-1)(\beta x-\alpha)=0$. Root $x=1$: power law with $\gamma=1+\frac1{\alpha-\beta}$;
+      root $x=\alpha/\beta$: exponential. A finite mean degree decides which one.
+  \end{enumerate}
 \end{frame}
 
 \begin{frame}{Backup: the formulas}
